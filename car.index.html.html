@@ -1,0 +1,2410 @@
+<!DOCTYPE html>
+<html lang="th-TH">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Gov Car Booking สถาบันพัฒนาฝีมือแรงงาน 8 นครสวรรค์</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Sarabun', 'Segoe UI', Tahoma, sans-serif; background: #f0f2f5; color: #333; min-height: 100vh; }
+
+  .login-wrap { display: flex; align-items: center; justify-content: center; min-height: 100vh; background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%); padding: 20px; }
+  .login-box { background: #fff; padding: 40px; border-radius: 12px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); width: 100%; max-width: 440px; }
+  .login-box h1 { font-size: 20px; text-align: center; margin-bottom: 8px; color: #1e3a8a; line-height: 1.3; }
+  .login-box .subtitle { text-align: center; color: #666; font-size: 13px; margin-bottom: 24px; }
+
+  .form-group { margin-bottom: 14px; }
+  .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #444; }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%; padding: 9px 12px; border: 1px solid #d1d5db; border-radius: 6px;
+    font-size: 14px; font-family: inherit; transition: all 0.2s; background: #fff;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    outline: none; border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
+  }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+
+  .btn { padding: 9px 16px; border: none; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s; font-family: inherit; }
+  .btn-primary { background: #3b82f6; color: #fff; } .btn-primary:hover { background: #2563eb; }
+  .btn-success { background: #10b981; color: #fff; } .btn-success:hover { background: #059669; }
+  .btn-danger { background: #ef4444; color: #fff; } .btn-danger:hover { background: #dc2626; }
+  .btn-warning { background: #f59e0b; color: #fff; } .btn-warning:hover { background: #d97706; }
+  .btn-secondary { background: #e5e7eb; color: #333; } .btn-secondary:hover { background: #d1d5db; }
+  .btn-block { width: 100%; padding: 12px; font-size: 15px; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+  .btn-excel { background: #107c41; color: #fff; } .btn-excel:hover { background: #0b5c30; }
+  .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+  .app { display: none; } .app.active { display: block; }
+  .navbar { background: #1e3a8a; color: #fff; padding: 10px 24px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2px 8px rgba(0,0,0,0.1); position: sticky; top: 0; z-index: 50; }
+  .navbar .brand { font-size: 15px; font-weight: 700; line-height: 1.3; }
+  .navbar .brand .sub { font-size: 11px; font-weight: 400; opacity: 0.85; display: block; }
+  .navbar .user-info { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+  .navbar .role-badge { background: rgba(255,255,255,0.2); padding: 3px 10px; border-radius: 12px; font-size: 11px; }
+
+  .container { display: flex; min-height: calc(100vh - 50px); }
+  .sidebar { width: 220px; background: #fff; border-right: 1px solid #e5e7eb; padding: 16px 0; flex-shrink: 0; }
+  .sidebar a { display: block; padding: 11px 22px; color: #444; text-decoration: none; font-size: 14px; border-left: 3px solid transparent; transition: all 0.2s; cursor: pointer; }
+  .sidebar a:hover { background: #f3f4f6; }
+  .sidebar a.active { background: #eff6ff; color: #1e3a8a; border-left-color: #3b82f6; font-weight: 600; }
+  .sidebar a .icon { margin-right: 8px; }
+
+  .main { flex: 1; padding: 20px; overflow-x: auto; min-width: 0; }
+  .page-title { font-size: 20px; font-weight: 700; color: #1e3a8a; margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
+
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; margin-bottom: 20px; }
+  .stat-card { background: #fff; padding: 16px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); border-left: 4px solid #3b82f6; }
+  .stat-card .label { font-size: 12px; color: #666; margin-bottom: 4px; }
+  .stat-card .value { font-size: 26px; font-weight: 700; color: #1e3a8a; }
+  .stat-card .sub-value { font-size: 13px; font-weight: 400; color: #666; }
+  .stat-card.green { border-left-color: #10b981; }
+  .stat-card.orange { border-left-color: #f59e0b; }
+  .stat-card.red { border-left-color: #ef4444; }
+
+  .card { background: #fff; border-radius: 10px; padding: 18px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 18px; }
+  .card h3 { font-size: 15px; margin-bottom: 14px; color: #1e3a8a; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 9px 10px; text-align: left; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
+  th { background: #f9fafb; font-weight: 600; color: #555; font-size: 12px; text-transform: uppercase; }
+  tr:hover { background: #f9fafb; }
+
+  .badge { display: inline-block; padding: 3px 9px; border-radius: 12px; font-size: 11px; font-weight: 600; }
+  .badge-pending { background: #fef3c7; color: #92400e; }
+  .badge-approved { background: #d1fae5; color: #065f46; }
+  .badge-rejected { background: #fee2e2; color: #991b1b; }
+  .badge-cancelled { background: #e5e7eb; color: #4b5563; }
+  .badge-completed { background: #e0e7ff; color: #3730a3; }
+  .badge-available { background: #d1fae5; color: #065f46; }
+  .badge-in_use { background: #fee2e2; color: #991b1b; }
+  .badge-maintenance { background: #fef3c7; color: #92400e; }
+  .badge-role-admin { background: #fee2e2; color: #991b1b; }
+  .badge-role-approver { background: #dbeafe; color: #1e40af; }
+  .badge-role-user { background: #f3f4f6; color: #4b5563; }
+
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 100; align-items: flex-start; justify-content: center; padding: 20px; overflow-y: auto; }
+  .modal-overlay.active { display: flex; }
+  .modal { background: #fff; border-radius: 10px; padding: 22px; width: 100%; max-width: 640px; margin: auto; }
+  .modal.modal-lg { max-width: 820px; }
+  .modal h3 { font-size: 17px; margin-bottom: 16px; color: #1e3a8a; }
+  .modal-footer { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; flex-wrap: wrap; }
+
+  .toast { position: fixed; top: 70px; right: 20px; z-index: 200; background: #10b981; color: #fff; padding: 12px 20px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); opacity: 0; transform: translateY(-20px); transition: all 0.3s; font-size: 14px; max-width: 380px; line-height: 1.4; }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .toast.error { background: #ef4444; }
+  .toast.info { background: #3b82f6; }
+
+  .page { display: none; } .page.active { display: block; }
+  .empty-state { text-align: center; padding: 40px; color: #999; font-size: 14px; }
+
+  .cal-toolbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; flex-wrap: wrap; gap: 10px; }
+  .cal-toolbar .month-label { font-size: 20px; font-weight: 700; color: #1e3a8a; }
+  .cal-toolbar .controls { display: flex; gap: 8px; align-items: center; }
+  .calendar { display: grid; grid-template-columns: repeat(7, 1fr); background: #e5e7eb; gap: 1px; border-radius: 8px; overflow: hidden; border: 1px solid #e5e7eb; }
+  .cal-head { background: #f9fafb; padding: 8px; text-align: center; font-size: 12px; font-weight: 600; color: #555; }
+  .cal-day { background: #fff; min-height: 110px; padding: 6px 5px; display: flex; flex-direction: column; gap: 3px; cursor: pointer; transition: background 0.15s; overflow: hidden; }
+  .cal-day:hover { background: #f9fafb; }
+  .cal-day.other-month { background: #fafafa; color: #ccc; }
+  .cal-day.today { background: #eff6ff; }
+  .cal-day.today .cal-date { background: #3b82f6; color: #fff; border-radius: 50%; }
+  .cal-day .cal-date { font-size: 12px; font-weight: 600; color: #555; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; }
+  .cal-day.other-month .cal-date { color: #ccc; }
+  .cal-event { font-size: 10.5px; padding: 2px 5px; border-radius: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.35; border-left: 3px solid; cursor: pointer; }
+  .cal-event:hover { opacity: 0.85; }
+  .cal-event.pending { background: #fef3c7; color: #92400e; border-left-color: #f59e0b; }
+  .cal-event.approved { background: #d1fae5; color: #065f46; border-left-color: #10b981; }
+  .cal-event.completed { background: #e0e7ff; color: #3730a3; border-left-color: #6366f1; }
+  .cal-event.rejected { background: #fee2e2; color: #991b1b; border-left-color: #ef4444; text-decoration: line-through; }
+  .cal-event.own { font-weight: 700; box-shadow: inset 0 0 0 1.5px rgba(0,0,0,0.25); }
+  .cal-legend { display: flex; gap: 16px; margin-top: 12px; flex-wrap: wrap; font-size: 12px; }
+  .cal-legend span { display: flex; align-items: center; gap: 6px; }
+  .cal-legend .dot { width: 10px; height: 10px; border-radius: 3px; }
+
+  .car-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+  .car-tile { background: #fff; padding: 12px; border-radius: 8px; border: 1px solid #e5e7eb; display: flex; flex-direction: column; gap: 8px; }
+  .car-tile.available { border-left: 4px solid #10b981; }
+  .car-tile.in_use { border-left: 4px solid #ef4444; }
+  .car-tile.maintenance { border-left: 4px solid #f59e0b; }
+  .car-tile .car-img { width: 100%; height: 90px; border-radius: 6px; background: #f3f4f6; display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; }
+  .car-tile .car-img img { width: 100%; height: 100%; object-fit: cover; }
+  .car-tile .car-img .placeholder { color: #9ca3af; font-size: 32px; }
+  .car-tile .car-img .upload-btn { position: absolute; bottom: 4px; right: 4px; background: rgba(0,0,0,0.6); color: #fff; border: none; border-radius: 4px; padding: 2px 6px; font-size: 10px; cursor: pointer; }
+  .car-tile .plate { font-weight: 700; font-size: 15px; color: #1e3a8a; }
+  .car-tile .model { font-size: 12px; color: #666; }
+  .car-tile .meta { font-size: 11px; color: #999; }
+
+  .passenger-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; padding: 8px; background: #f9fafb; border-radius: 6px; min-height: 42px; border: 1px dashed #d1d5db; }
+  .passenger-list:empty::before { content: 'ยังไม่มีผู้โดยสาร'; color: #9ca3af; font-size: 12px; }
+  .passenger-tag { display: inline-flex; align-items: center; gap: 6px; background: #dbeafe; color: #1e40af; padding: 4px 10px; border-radius: 14px; font-size: 12px; font-weight: 500; }
+  .passenger-tag .remove { cursor: pointer; font-weight: 700; color: #1e40af; opacity: 0.7; }
+  .passenger-tag .remove:hover { opacity: 1; }
+  .passenger-tag .pos { background: #1e40af; color: #fff; border-radius: 50%; width: 16px; height: 16px; display: flex; align-items: center; justify-content: center; font-size: 10px; }
+
+  .fuel-box { background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 14px; margin-bottom: 14px; }
+  .fuel-box .header h4 { font-size: 14px; color: #92400e; margin-bottom: 10px; }
+
+  .radio-group { display: flex; gap: 16px; flex-wrap: wrap; }
+  .radio-group label { display: flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; font-weight: 500; }
+  .radio-group input[type="radio"] { width: auto; }
+
+  .time-presets { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .time-presets button {
+    background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe;
+    padding: 5px 12px; border-radius: 16px; font-size: 12px;
+    cursor: pointer; transition: all 0.15s; font-family: inherit; font-weight: 600;
+  }
+  .time-presets button:hover { background: #dbeafe; }
+  .time-presets button.active { background: #3b82f6; color: #fff; border-color: #3b82f6; }
+
+  .sig-pad { border: 1px solid #d1d5db; border-radius: 6px; background: #fff; cursor: crosshair; touch-action: none; display: block; width: 100%; }
+
+  .toolbar-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; }
+
+  input[type="datetime-local"] { font-variant-numeric: tabular-nums; }
+  input[type="datetime-local"]::-webkit-datetime-edit-ampm-field { display: none; }
+
+  /* sync status */
+  .sync-status { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; padding: 2px 8px; border-radius: 10px; background: rgba(255,255,255,0.15); }
+  .sync-status .dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; }
+  .sync-status.syncing .dot { background: #f59e0b; animation: pulse 1s infinite; }
+  .sync-status.error .dot { background: #ef4444; }
+  @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.3;} }
+
+  .loading-overlay { position: fixed; inset: 0; background: rgba(255,255,255,0.9); z-index: 300; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 12px; }
+  .loading-overlay.active { display: flex; }
+  .spinner { width: 40px; height: 40px; border: 4px solid #e5e7eb; border-top-color: #3b82f6; border-radius: 50%; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @media (max-width: 768px) {
+    .sidebar { width: 56px; }
+    .sidebar a span.label { display: none; }
+    .form-row, .form-row-3 { grid-template-columns: 1fr; }
+    .cal-day { min-height: 70px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login-wrap" id="loginPage">
+  <div class="login-box">
+    <h1>Gov Car Booking<br/>สถาบันพัฒนาฝีมือแรงงาน 8 นครสวรรค์</h1>
+    <p class="subtitle">ระบบจองรถยนต์ราชการ</p>
+    <div class="form-group"><label>ชื่อผู้ใช้</label><input id="loginUsername" type="text" placeholder="ชื่อผู้ใช้" /></div>
+    <div class="form-group"><label>รหัสผ่าน</label><input id="loginPassword" type="password" placeholder="รหัสผ่าน" onkeydown="if(event.key==='Enter')doLogin()" /></div>
+    <button class="btn btn-primary btn-block" onclick="doLogin()">เข้าสู่ระบบ</button>
+
+    <div style="margin-top:20px; padding:12px; background:#f9fafb; border-radius:6px; font-size:12px; color:#666;">
+      <strong>🔑 บัญชีทดสอบ:</strong><br/>
+      <b>user1</b> / password123 &nbsp; → ผู้ขอใช้รถ<br/>
+      <b>approver</b> / password123 &nbsp; → ผู้อนุมัติ<br/>
+      <b>admin</b> / password123 &nbsp; → ผู้ดูแลระบบ
+    </div>
+    <div id="connStatus" style="margin-top:14px; padding:10px; border-radius:6px; font-size:12px; text-align:center; display:none;"></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div class="app" id="appPage">
+  <div class="navbar no-print">
+    <div class="brand">
+      Gov Car Booking
+      <span class="sub">สถาบันพัฒนาฝีมือแรงงาน 8 นครสวรรค์</span>
+    </div>
+    <div class="user-info">
+      <span class="sync-status" id="syncStatus"><span class="dot"></span><span id="syncText">พร้อม</span></span>
+      <span id="navUser">-</span>
+      <span class="role-badge" id="navRole">-</span>
+      <button class="btn btn-secondary btn-sm" onclick="forceRefresh()">🔄 รีเฟรช</button>
+      <button class="btn btn-secondary btn-sm" onclick="openChangePassword()">🔑 เปลี่ยนรหัส</button>
+      <button class="btn btn-secondary btn-sm" onclick="doLogout()">ออกจากระบบ</button>
+    </div>
+  </div>
+  <div class="container">
+    <aside class="sidebar no-print" id="sidebar"></aside>
+    <main class="main">
+      <div class="page active" id="page-dashboard"></div>
+      <div class="page" id="page-booking"></div>
+      <div class="page" id="page-bookings"></div>
+      <div class="page" id="page-approvals"></div>
+      <div class="page" id="page-cars"></div>
+      <div class="page" id="page-people"></div>
+      <div class="page" id="page-users"></div>
+      <div class="page" id="page-reports"></div>
+    </main>
+  </div>
+</div>
+
+<div class="modal-overlay no-print" id="modal">
+  <div class="modal" id="modalBox">
+    <h3 id="modalTitle">-</h3>
+    <div id="modalBody"></div>
+    <div class="modal-footer" id="modalFooter"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="spinner"></div>
+  <div style="font-size:14px; color:#1e3a8a; font-weight:600;" id="loadingText">กำลังโหลดข้อมูล...</div>
+</div>
+
+<script>
+/* ============================================================
+   ⚙️ CONFIG — ใส่ URL ของ Google Apps Script ที่ deploy แล้ว
+============================================================ */
+const API_URL = 'https://script.google.com/macros/s/AKfycbyP6fZm7_F8nhYM3PRD9qpKOA4b9bSm5bjSzrbQB2h_sjNOtu7N2L-HHp8cxB-pYsu1/exec';
+
+/* ============================================================
+   APP INFO
+============================================================ */
+const APP_NAME = 'Gov Car Booking';
+const APP_ORG = 'สถาบันพัฒนาฝีมือแรงงาน 8 นครสวรรค์';
+
+/* ============================================================
+   PERSONNEL
+============================================================ */
+const PERSONNEL = [
+  { name: 'นายพงษ์ศักดิ์ โพธินาม', nickname: '', position: 'ผู้อำนวยการสถาบันพัฒนาฝีมือแรงงาน 8', department: '', phone: '085-483-8497', email: '' },
+  { name: 'นางสาวรุ่งทิพย์ นพศิระ', nickname: 'พิพย์', position: 'เจ้าพนักงานพัสดุชำนาญงาน', department: 'ฝ่ายบริหารงานทั่วไป', phone: '065-392-3961', email: '' },
+  { name: 'นางเอื้อมพร โพธิ์ศรี', nickname: 'เอื้อม', position: 'เจ้าพนักงานธุรการชำนาญงาน', department: 'ฝ่ายบริหารงานทั่วไป', phone: '086-409-9159', email: '' },
+  { name: 'นางสาวณัจธยาม์ สรรสุพรรณ์', nickname: 'โบว์', position: 'เจ้าพนักงานการเงินและบัญชีปฏิบัติงาน', department: 'ฝ่ายบริหารงานทั่วไป', phone: '093-042-9955', email: '' },
+  { name: 'นางสาวฐิติรัตน์ เผือกคล้าย', nickname: 'ชล', position: 'นักวิชาการพัฒนาฝีมือแรงงาน', department: 'ฝ่ายบริหารงานทั่วไป', phone: '063-179-8295', email: '' },
+  { name: 'นางปาริชาติ จันทร์อ่อน', nickname: 'น้ำ', position: 'นักวิชาการพัฒนาฝีมือแรงงาน', department: 'ฝ่ายบริหารงานทั่วไป', phone: '062-253-1196', email: '' },
+  { name: 'นางสาวณมลชนก ทับนาท', nickname: 'กวาง', position: 'นักวิชาการพัฒนาฝีมือแรงงาน', department: 'ฝ่ายบริหารงานทั่วไป', phone: '098-6254-241', email: 'kwanggames@gmail.com' },
+  { name: 'นางสาวจริยาภรณ์ ฉวีชาติ', nickname: 'ปลา', position: 'นักวิชาการเงินและบัญชี', department: 'ฝ่ายบริหารงานทั่วไป', phone: '090-696-9822', email: '' },
+  { name: 'นายจิรพัส อิงคประหาสน์', nickname: 'กล้า', position: 'พนักงานธุรการ', department: 'ฝ่ายบริหารงานทั่วไป', phone: '094-135-9453', email: '' },
+  { name: 'นางสาวเนาวรัตน์ คำดา', nickname: 'ผอ.เนา', position: 'นักวิชาการพัฒนาฝีมือแรงงานชำนาญการพิเศษ', department: 'กลุ่มงานพัฒนาฝีมือแรงงาน', phone: '087-715-9040', email: '' },
+  { name: 'นางสาวกรรณิการ์ ชาญการค้าวงค์', nickname: 'ยู้', position: 'นักวิชาการพัฒนาฝีมือแรงงานชำนาญการ', department: 'กลุ่มงานพัฒนาฝีมือแรงงาน', phone: '093-223-6499', email: '' },
+  { name: 'นายสุรสิทธิ์ พุ่มเกิด', nickname: 'เปี๋ยก', position: 'ครูฝึกฝีมือแรงงาน ระดับ ช3', department: 'กลุ่มงานพัฒนาฝีมือแรงงาน', phone: '088-268-2603', email: '' },
+  { name: 'นายพร้อมเกียรติ คำนิมิตร', nickname: 'พร้อม', position: 'ครูฝึกฝีมือแรงงาน ระดับ ช2', department: 'กลุ่มงานพัฒนาฝีมือแรงงาน', phone: '080-529-1212', email: '' },
+  { name: 'นางกชกร คารมปราชญ์', nickname: 'เก๋', position: 'ครูฝึกฝีมือแรงงาน ระดับ ช2', department: 'กลุ่มงานพัฒนาฝีมือแรงงาน', phone: '081-529-6545', email: '' },
+  { name: 'นายสุภัทร นาคทอง', nickname: 'ภัทร', position: 'นักวิชาการพัฒนาฝีมือแรงงาน', department: 'กลุ่มงานพัฒนาฝีมือแรงงาน', phone: '089-639-2810', email: '' },
+  { name: 'นายอิภิวัฒน์ รัศมี', nickname: 'มัย', position: 'ครูฝึกฝีมือแรงงานเทคนิค', department: 'กลุ่มงานพัฒนาฝีมือแรงงาน', phone: '', email: '' },
+  { name: 'นางจิระวดี คงกล่อม', nickname: 'นก', position: 'นักวิชาการพัฒนาฝีมือแรงงานชำนาญการ', department: 'ฝ่ายส่งเสริม', phone: '086-841-0069', email: '' },
+  { name: 'นายอิทธิพล ยรรยง', nickname: 'แจ็ค', position: 'นักวิชาการพัฒนาฝีมือแรงงานชำนาญการ', department: 'ฝ่ายส่งเสริม', phone: '089-856-3233', email: '' },
+  { name: 'นายชานนท์ นามวิเศษ', nickname: 'เบส', position: 'นิติกร', department: 'ฝ่ายส่งเสริม', phone: '064-308-1777', email: '' },
+  { name: 'นายอลงกรณ์ เกิดเหมาะ', nickname: 'จ๊อด', position: 'ครูฝึกฝีมือแรงงาน', department: 'ฝ่ายส่งเสริม', phone: '', email: '' },
+  { name: 'นายเกษม สมสมัย', nickname: 'ผอ.เกษม', position: 'นักวิชาการพัฒนาฝีมือแรงงานชำนาญการพิเศษ', department: 'กลุ่มงานแผนงานและสารสนเทศ', phone: '081-675-546', email: '' },
+  { name: 'นางจารุรินทร์ ฝั้นแก้ว', nickname: 'เร่', position: 'นักวิชาการพัฒนาฝีมือแรงงานชำนาญการ', department: 'กลุ่มงานแผนงานและสารสนเทศ', phone: '081-688-5919', email: '' },
+  { name: 'นางสาวธารารัตน์ พูลสมบัติ', nickname: 'แวน', position: 'นักวิชาการพัฒนาฝีมือแรงงานปฏิบัติการ', department: 'กลุ่มงานแผนงานและสารสนเทศ', phone: '088-482-6365', email: '' },
+  { name: 'นายพงษ์ศักดิ์ ฬียาพรรณ', nickname: 'ผอ.เก่ง', position: 'นักวิชาการพัฒนาฝีมือแรงงานชำนาญการพิเศษ', department: 'กลุ่มงานมาตรฐานฝีมือแรงงานและรับรองฯ', phone: '0815636952', email: '' },
+  { name: 'นางอรณภัค เจษฎาคม', nickname: 'ต่วน', position: 'นักวิชาการพัฒนาฝีมือแรงงานชำนาญการ', department: 'กลุ่มงานมาตรฐานฝีมือแรงงานและรับรองฯ', phone: '084-819-5195', email: '' },
+  { name: 'นายพิชัย ลำพึงกิจ', nickname: 'ไก่', position: 'นักวิชาการพัฒนาฝีมือแรงงานชำนาญการ', department: 'กลุ่มงานมาตรฐานฝีมือแรงงานและรับรองฯ', phone: '089-959-4578', email: '' },
+  { name: 'นางสาวรติรัตน์ เอี่ยมโอษฐ', nickname: 'กบ', position: 'นักวิชาการพัฒนาฝีมือแรงงานชำนาญการ', department: 'กลุ่มงานมาตรฐานฝีมือแรงงานและรับรองฯ', phone: '089-961-2682', email: '' },
+  { name: 'นายสุทธิศักดิ์ กมลวาทิน', nickname: 'เอ็ก', position: 'นักวิชาการพัฒนาฝีมือแรงงาน', department: 'กลุ่มงานมาตรฐานฝีมือแรงงานและรับรองฯ', phone: '089-568-5379', email: '' },
+  { name: 'นายดิสดนัย ธนะสุข', nickname: '', position: 'ครูฝึกฝีมือแรงงานเทคนิค', department: 'กลุ่มงานมาตรฐานฝีมือแรงงานและรับรองฯ', phone: '', email: '' },
+];
+
+/* ============================================================
+   DB
+============================================================ */
+function buildInitialUsers() {
+  const arr = [
+    { id: 1, username: 'admin',    password: 'password123', full_name: 'ผู้ดูแลระบบ',          role: 'admin',    department: 'IT',                    active: true },
+    { id: 2, username: 'approver', password: 'password123', full_name: 'นายพงษ์ศักดิ์ โพธินาม', role: 'approver', department: 'ผู้บริหาร',              active: true },
+  ];
+  PERSONNEL.forEach((p, i) => {
+    if (p.name === 'นายพงษ์ศักดิ์ โพธินาม') return;
+    const username = 'user' + (i + 1);
+    arr.push({
+      id: 100 + i,
+      username,
+      password: 'password123',
+      full_name: p.name,
+      role: 'user',
+      department: p.department || '',
+      active: true,
+    });
+  });
+  arr[2].username = 'user1';
+  return arr;
+}
+
+const DB = {
+  users: buildInitialUsers(),
+  cars: [
+    { id: 1, license_plate: 'อว 6194',  model: 'รถตู้ขนของ', car_type: 'van',    seat_count: 2,  fuel_type: 'diesel', status: 'available', image: '' },
+    { id: 2, license_plate: 'นค 7042',  model: 'รถตู้',       car_type: 'van',    seat_count: 9,  fuel_type: 'diesel', status: 'available', image: '' },
+    { id: 3, license_plate: 'กฉ 6481',  model: '',             car_type: 'sedan',  seat_count: 4,  fuel_type: 'diesel', status: 'available', image: '' },
+    { id: 4, license_plate: 'กต 8548',  model: '',             car_type: 'sedan',  seat_count: 4,  fuel_type: 'diesel', status: 'available', image: '' },
+    { id: 5, license_plate: 'กง 7896',  model: '',             car_type: 'sedan',  seat_count: 4,  fuel_type: 'diesel', status: 'available', image: '' },
+    { id: 6, license_plate: 'นค 5465',  model: 'รถตู้',       car_type: 'van',    seat_count: 9,  fuel_type: 'diesel', status: 'available', image: '' },
+    { id: 7, license_plate: 'นค 1164',  model: '',             car_type: 'sedan',  seat_count: 4,  fuel_type: 'diesel', status: 'available', image: '' },
+    { id: 8, license_plate: 'กจ 1460',  model: '',             car_type: 'sedan',  seat_count: 4,  fuel_type: 'diesel', status: 'available', image: '' },
+    { id: 9, license_plate: '40-0294',  model: 'รถหกล้อ',     car_type: 'pickup', seat_count: 4,  fuel_type: 'diesel', status: 'available', image: '' },
+  ],
+  drivers: [
+    { id: 1, full_name: 'นายธนภัทร บุญยะ',   phone: '', license_number: '', status: 'available' },
+    { id: 2, full_name: 'นายปฏิวัติ ติณมาศ',  phone: '', license_number: '', status: 'available' },
+  ],
+  personnel: PERSONNEL.map((p, i) => ({ id: i + 1, ...p })),
+  bookings: [],
+  counter: { fiscalYear: null, lastNumber: 0 },
+};
+
+let currentUser = null;
+let currentPage = 'dashboard';
+let bookingIdSeq = 1;
+let calCursor = new Date();
+
+/* ============================================================
+   API SYNC FUNCTIONS
+============================================================ */
+let isSyncing = false;
+
+function setSyncStatus(status, text) {
+  const el = document.getElementById('syncStatus');
+  const txt = document.getElementById('syncText');
+  if (!el || !txt) return;
+  el.className = 'sync-status ' + status;
+  txt.textContent = text;
+}
+
+async function loadDBFromCloud() {
+  if (!API_URL || API_URL.includes('PUT_YOUR_WEB_APP_URL_HERE')) {
+    console.warn('API_URL not configured');
+    return false;
+  }
+  try {
+    setSyncStatus('syncing', 'กำลังโหลด...');
+    const res = await fetch(API_URL + '?action=load&t=' + Date.now());
+    const p = await res.json();
+    if (p && Object.keys(p).length > 0) {
+      if (p.users) DB.users = p.users;
+      if (p.cars) DB.cars = p.cars;
+      if (p.drivers) DB.drivers = p.drivers;
+      if (p.personnel) DB.personnel = p.personnel;
+      if (p.bookings) DB.bookings = p.bookings;
+      if (p.counter) DB.counter = p.counter;
+      bookingIdSeq = (DB.bookings.reduce((m,b)=>Math.max(m,b.id),0) || 0) + 1;
+    }
+    setSyncStatus('', 'อัปเดตแล้ว');
+    setTimeout(() => setSyncStatus('', 'พร้อม'), 2000);
+    return true;
+  } catch(e) {
+    console.error('loadDBFromCloud error', e);
+    setSyncStatus('error', 'โหลดไม่สำเร็จ');
+    return false;
+  }
+}
+
+async function saveDBToCloud() {
+  if (isSyncing) return;
+  if (!API_URL || API_URL.includes('PUT_YOUR_WEB_APP_URL_HERE')) {
+    console.warn('API_URL not configured, saving to local only');
+    localStorage.setItem('gov_car_db_v15', JSON.stringify(DB));
+    return;
+  }
+  isSyncing = true;
+  try {
+    setSyncStatus('syncing', 'กำลังบันทึก...');
+    await fetch(API_URL, {
+      method: 'POST',
+      body: JSON.stringify(DB),
+      headers: { 'Content-Type': 'text/plain' }
+    });
+    setSyncStatus('', 'บันทึกแล้ว');
+    localStorage.setItem('gov_car_db_v15', JSON.stringify(DB));
+    setTimeout(() => setSyncStatus('', 'พร้อม'), 2000);
+  } catch(e) {
+    console.error('saveDBToCloud error', e);
+    setSyncStatus('error', 'บันทึกไม่สำเร็จ');
+    localStorage.setItem('gov_car_db_v15', JSON.stringify(DB));
+    toast('⚠️ บันทึกขึ้น Cloud ไม่สำเร็จ (บันทึกลงเครื่องแล้ว)', 'error');
+  } finally {
+    isSyncing = false;
+  }
+}
+
+function saveDB() { saveDBToCloud(); }
+
+async function forceRefresh() {
+  toast('กำลังดึงข้อมูลล่าสุด...', 'info');
+  await loadDBFromCloud();
+  if (currentUser) {
+    const updatedUser = DB.users.find(u => u.id === currentUser.id);
+    if (updatedUser) currentUser = updatedUser;
+    navigate(currentPage);
+  }
+  toast('✅ อัปเดตข้อมูลล่าสุดแล้ว');
+}
+
+function showLoading(show, text = 'กำลังโหลดข้อมูล...') {
+  const el = document.getElementById('loadingOverlay');
+  const txt = document.getElementById('loadingText');
+  if (!el) return;
+  if (txt) txt.textContent = text;
+  el.classList.toggle('active', show);
+}
+
+/* ============================================================
+   ปีงบประมาณ
+============================================================ */
+function getFiscalYearInfo(date = new Date()) {
+  const d = date instanceof Date ? date : new Date(date);
+  const ce = d.getFullYear();
+  const m = d.getMonth() + 1;
+  const fiscalYearBE = m >= 10 ? (ce + 543 + 1) : (ce + 543);
+  return { fiscalYearBE, key: fiscalYearBE };
+}
+function generateDocNumber() {
+  const now = new Date();
+  const fy = getFiscalYearInfo(now);
+  if (DB.counter.fiscalYear !== fy.key) {
+    DB.counter.fiscalYear = fy.key;
+    DB.counter.lastNumber = 0;
+  }
+  DB.counter.lastNumber += 1;
+  return { number: DB.counter.lastNumber, fiscalYear: fy.fiscalYearBE, short: `${DB.counter.lastNumber}/${fy.fiscalYearBE}` };
+}
+
+/* ============================================================
+   UTIL
+============================================================ */
+function toLocalISO(d) {
+  const pad = n => String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+function toDateKey(d) {
+  const dt = (d instanceof Date) ? d : new Date(d);
+  const pad = n => String(n).padStart(2,'0');
+  return `${dt.getFullYear()}-${pad(dt.getMonth()+1)}-${pad(dt.getDate())}`;
+}
+function fmtDate(s) {
+  if (!s) return '-';
+  const d = new Date(s);
+  const pad = n => String(n).padStart(2,'0');
+  return `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()+543} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+function fmtDateOnly(s) {
+  if (!s) return '-';
+  const d = new Date(s);
+  const pad = n => String(d.getDate()).padStart(2,'0');
+  return `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()+543}`;
+}
+function fmtTime(s) {
+  if (!s) return '-';
+  const d = new Date(s);
+  const pad = n => String(n).padStart(2,'0');
+  return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+const THAI_MONTHS = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+function fmtThaiDate(s) {
+  if (!s) return '...............................';
+  const d = new Date(s);
+  return `${d.getDate()} ${THAI_MONTHS[d.getMonth()]} ${d.getFullYear() + 543}`;
+}
+
+function resetDB() {
+  if (!confirm('ต้องการรีเซ็ตข้อมูลทั้งหมดหรือไม่?')) return;
+  localStorage.removeItem('gov_car_db_v15');
+  sessionStorage.removeItem('gov_car_user_v15');
+  location.reload();
+}
+
+function roleLabel(r) { return { user:'ผู้ขอใช้รถ', approver:'ผู้อนุมัติ', admin:'ผู้ดูแลระบบ' }[r] || r; }
+function statusLabel(s) {
+  return {
+    pending:'รออนุมัติ', approved:'อนุมัติแล้ว',
+    rejected:'ปฏิเสธ', cancelled:'ยกเลิก', completed:'เสร็จสิ้น',
+    available:'ว่าง', in_use:'กำลังใช้งาน', maintenance:'ซ่อมบำรุง', inactive:'ไม่ใช้งาน',
+    morning: 'เช้า', afternoon: 'บ่าย', fullday: 'เต็มวัน', custom: 'กำหนดเอง'
+  }[s] || s;
+}
+function canAccessDocument(b) {
+  if (!currentUser || !b) return false;
+  if (currentUser.role === 'admin') return true;
+  if (currentUser.role === 'approver') return true;
+  if (currentUser.role === 'user') {
+    return b.user_id === currentUser.id || b.requester_name === currentUser.full_name;
+  }
+  return false;
+}
+
+/* ============================================================
+   ✅ คำนวณรถว่างจริง
+============================================================ */
+function isCarInUseNow(carId) {
+  const now = new Date();
+  return DB.bookings.some(b =>
+    b.car_id === carId &&
+    b.status === 'approved' &&
+    new Date(b.start_datetime) <= now &&
+    new Date(b.end_datetime) >= now
+  );
+}
+function getFreeCarsCount() {
+  return DB.cars.filter(c => {
+    if (c.status !== 'available') return false;
+    return !isCarInUseNow(c.id);
+  }).length;
+}
+function getInUseCarsCount() {
+  return DB.cars.filter(c => {
+    if (c.status !== 'available') return false;
+    return isCarInUseNow(c.id);
+  }).length;
+}
+
+/* ============================================================
+   LOGIN
+============================================================ */
+function doLogin() {
+  try {
+    const u = document.getElementById('loginUsername').value.trim();
+    const p = document.getElementById('loginPassword').value;
+    if (!u || !p) return toast('กรอกชื่อผู้ใช้และรหัสผ่าน', 'error');
+    const found = DB.users.find(x => x.username === u && x.password === p && x.active !== false);
+    if (!found) return toast('ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง', 'error');
+    currentUser = found;
+    sessionStorage.setItem('gov_car_user_v15', JSON.stringify({ id: found.id }));
+    enterApp();
+  } catch(e) {
+    console.error('doLogin error', e);
+    alert('เกิดข้อผิดพลาด: ' + e.message);
+  }
+}
+function doLogout() {
+  if (!confirm('ต้องการออกจากระบบ?')) return;
+  currentUser = null;
+  sessionStorage.removeItem('gov_car_user_v15');
+  document.getElementById('appPage').classList.remove('active');
+  document.getElementById('loginPage').style.display = 'flex';
+  document.getElementById('loginUsername').value = '';
+  document.getElementById('loginPassword').value = '';
+}
+function enterApp() {
+  try {
+    const loginPage = document.getElementById('loginPage');
+    const appPage = document.getElementById('appPage');
+    if (!loginPage || !appPage) return;
+
+    loginPage.style.display = 'none';
+    appPage.classList.add('active');
+
+    const navUser = document.getElementById('navUser');
+    const navRole = document.getElementById('navRole');
+    if (navUser) navUser.textContent = '👤 ' + currentUser.full_name;
+    if (navRole) navRole.textContent = roleLabel(currentUser.role);
+
+    renderSidebar();
+    navigate('dashboard');
+  } catch(e) {
+    console.error('enterApp error', e);
+    alert('เกิดข้อผิดพลาดตอนเข้าสู่ระบบ: ' + e.message);
+  }
+}
+
+/* ============================================================
+   CHANGE PASSWORD
+============================================================ */
+function openChangePassword() {
+  openModal('🔑 เปลี่ยนรหัสผ่าน', `
+    <div class="form-group">
+      <label>ชื่อผู้ใช้</label>
+      <input type="text" value="${currentUser.username}" disabled style="background:#f3f4f6;" />
+    </div>
+    <div class="form-group">
+      <label>รหัสผ่านเดิม *</label>
+      <input type="password" id="cpOld" placeholder="กรอกรหัสเดิม" />
+    </div>
+    <div class="form-group">
+      <label>รหัสผ่านใหม่ *</label>
+      <input type="password" id="cpNew" placeholder="อย่างน้อย 6 ตัวอักษร" />
+    </div>
+    <div class="form-group">
+      <label>ยืนยันรหัสผ่านใหม่ *</label>
+      <input type="password" id="cpConfirm" placeholder="กรอกอีกครั้ง" />
+    </div>
+  `, [
+    { label: 'ยกเลิก', cls: 'btn-secondary', fn: closeModal },
+    { label: '💾 บันทึก', cls: 'btn-success', fn: () => {
+        const oldP = document.getElementById('cpOld').value;
+        const newP = document.getElementById('cpNew').value;
+        const conf = document.getElementById('cpConfirm').value;
+        if (oldP !== currentUser.password) return toast('รหัสเดิมไม่ถูกต้อง', 'error');
+        if (newP.length < 6) return toast('รหัสใหม่ต้องมีอย่างน้อย 6 ตัวอักษร', 'error');
+        if (newP !== conf) return toast('ยืนยันรหัสไม่ตรงกัน', 'error');
+        currentUser.password = newP;
+        const u = DB.users.find(x => x.id === currentUser.id);
+        if (u) u.password = newP;
+        saveDB();
+        closeModal();
+        toast('✅ เปลี่ยนรหัสสำเร็จ');
+      } }
+  ]);
+}
+
+/* ============================================================
+   SIDEBAR / NAVIGATE
+============================================================ */
+function renderSidebar() {
+  try {
+    const items = [
+      { id:'dashboard', label:'แดชบอร์ด/ปฏิทิน', icon:'📅', roles:['user','approver','admin'] },
+      { id:'booking',   label:'จองรถ',           icon:'📝', roles:['user','approver','admin'] },
+      { id:'bookings',  label:'รายการจอง',       icon:'📋', roles:['user','approver','admin'] },
+      { id:'approvals', label:'รออนุมัติ',        icon:'✅', roles:['approver','admin'] },
+      { id:'cars',      label:'จัดการรถ',         icon:'🚙', roles:['admin'] },
+      { id:'people',    label:'รายชื่อ/คนขับ',     icon:'👥', roles:['admin'] },
+      { id:'users',     label:'จัดการผู้ใช้',      icon:'🔐', roles:['admin'] },
+      { id:'reports',   label:'รายงาน',           icon:'📈', roles:['approver','admin'] },
+    ];
+    const html = items.filter(i => i.roles.includes(currentUser.role))
+      .map(i => `<a data-page="${i.id}" onclick="navigate('${i.id}')"><span class="icon">${i.icon}</span><span class="label">${i.label}</span></a>`)
+      .join('') + `<a onclick="resetDB()" style="margin-top:20px; color:#ef4444;"><span class="icon">🔄</span><span class="label">รีเซ็ตข้อมูล</span></a>`;
+    const sidebar = document.getElementById('sidebar');
+    if (sidebar) sidebar.innerHTML = html;
+  } catch(e) {
+    console.error('renderSidebar error', e);
+  }
+}
+function navigate(page) {
+  try {
+    currentPage = page;
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.sidebar a').forEach(a => a.classList.toggle('active', a.dataset.page === page));
+    const el = document.getElementById('page-' + page);
+    if (!el) return;
+    el.classList.add('active');
+
+    const renderers = {
+      dashboard: renderCalendar, booking: renderBookingForm, bookings: renderBookings,
+      approvals: renderApprovals, cars: renderCars, people: renderPeople,
+      users: renderUsers, reports: renderReports,
+    };
+    if (renderers[page]) renderers[page]();
+  } catch(e) {
+    console.error('navigate error [' + page + ']', e);
+    alert('เกิดข้อผิดพลาดในหน้า ' + page + ': ' + e.message);
+  }
+}
+
+/* ============================================================
+   CALENDAR
+============================================================ */
+function shortName(fullName) {
+  if (!fullName) return '-';
+  const cleaned = fullName.replace(/^(นาย|นางสาว|นาง|น\.ส\.|ด\.ช\.|ด\.ญ\.)\s*/, '').trim();
+  return cleaned.split(/\s+/)[0] || cleaned;
+}
+
+function renderCalendar() {
+  const y = calCursor.getFullYear();
+  const m = calCursor.getMonth();
+  const firstDay = new Date(y, m, 1);
+  const startOffset = firstDay.getDay();
+  const startDate = new Date(y, m, 1 - startOffset);
+  const cells = [];
+  for (let i = 0; i < 42; i++) { const d = new Date(startDate); d.setDate(startDate.getDate() + i); cells.push(d); }
+  const todayKey = toDateKey(new Date());
+
+  const freeCount = getFreeCarsCount();
+  const inUseCount = getInUseCarsCount();
+  const availableStatusCount = DB.cars.filter(c => c.status === 'available').length;
+
+  document.getElementById('page-dashboard').innerHTML = `
+    <h2 class="page-title">📅 ปฏิทินการใช้รถ</h2>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="label">รถทั้งหมด</div><div class="value">${DB.cars.length}</div></div>
+      <div class="stat-card green">
+        <div class="label">รถว่าง</div>
+        <div class="value">${freeCount}<span class="sub-value"> / ${availableStatusCount}</span></div>
+      </div>
+      <div class="stat-card red"><div class="label">กำลังใช้งาน</div><div class="value">${inUseCount}</div></div>
+      <div class="stat-card orange"><div class="label">รออนุมัติ</div><div class="value">${DB.bookings.filter(b=>b.status==='pending').length}</div></div>
+      <div class="stat-card"><div class="label">อนุมัติแล้ว</div><div class="value">${DB.bookings.filter(b=>b.status==='approved').length}</div></div>
+    </div>
+    <div class="card">
+      <div class="cal-toolbar">
+        <div class="month-label">${THAI_MONTHS[m]} ${y + 543}</div>
+        <div class="controls">
+          <button class="btn btn-secondary btn-sm" onclick="calPrev()">‹ ก่อนหน้า</button>
+          <button class="btn btn-primary btn-sm" onclick="calToday()">วันนี้</button>
+          <button class="btn btn-secondary btn-sm" onclick="calNext()">ถัดไป ›</button>
+        </div>
+      </div>
+      <div class="calendar">
+        ${['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'].map(d => `<div class="cal-head">${d}</div>`).join('')}
+        ${cells.map(d => {
+          const key = toDateKey(d);
+          const inMonth = d.getMonth() === m;
+          const evts = DB.bookings.filter(b => {
+            const s = toDateKey(b.start_datetime);
+            const e = toDateKey(b.end_datetime);
+            return key >= s && key <= e;
+          });
+          const classes = ['cal-day'];
+          if (!inMonth) classes.push('other-month');
+          if (key === todayKey) classes.push('today');
+          const shown = evts.slice(0, 3);
+          const more = evts.length - shown.length;
+          return `
+            <div class="${classes.join(' ')}" onclick="openDayDetail('${key}')">
+              <div class="cal-date">${d.getDate()}</div>
+              ${shown.map(b => {
+                const car = DB.cars.find(c => c.id === b.car_id);
+                const isOwn = (b.user_id === currentUser.id || b.requester_name === currentUser.full_name);
+                const tip = `${fmtTime(b.start_datetime)}-${fmtTime(b.end_datetime)} | ${car?.license_plate || '-'} | ${b.requester_name} | ${b.destination}`;
+                return `<div class="cal-event ${b.status} ${isOwn ? 'own' : ''}" title="${tip.replace(/"/g,'&quot;')}">${fmtTime(b.start_datetime)} ${car?.license_plate || ''} · ${shortName(b.requester_name)}</div>`;
+              }).join('')}
+              ${more > 0 ? `<div style="font-size:10px; color:#666;">+${more} รายการ</div>` : ''}
+            </div>
+          `;
+        }).join('')}
+      </div>
+      <div class="cal-legend">
+        <span><div class="dot" style="background:#f59e0b;"></div>รออนุมัติ</span>
+        <span><div class="dot" style="background:#10b981;"></div>อนุมัติแล้ว</span>
+        <span><div class="dot" style="background:#6366f1;"></div>เสร็จสิ้น</span>
+        <span><div class="dot" style="background:#ef4444;"></div>ปฏิเสธ</span>
+        <span style="margin-left:auto; color:#666; font-style:italic;">🔍 hover ดูรายละเอียด • ตัวหนา = ของคุณ</span>
+      </div>
+    </div>
+    <div class="card">
+      <h3>🚙 สถานะรถ</h3>
+      <div class="car-grid">${DB.cars.map(c => carTileHTML(c)).join('')}</div>
+    </div>
+  `;
+}
+function carTileHTML(c) {
+  const now = new Date();
+  const inUse = DB.bookings.some(b =>
+    b.car_id === c.id && b.status === 'approved' &&
+    new Date(b.start_datetime) <= now && new Date(b.end_datetime) >= now
+  );
+  const status = c.status !== 'available' ? c.status : (inUse ? 'in_use' : 'available');
+  const imgHTML = c.image ? `<img src="${c.image}"/>` : `<div class="placeholder">🚗</div>`;
+  const canEdit = currentUser.role === 'admin';
+  return `
+    <div class="car-tile ${status}">
+      <div class="car-img">
+        ${imgHTML}
+        ${canEdit ? `<button class="upload-btn" onclick="uploadCarImage(${c.id})">📷</button>` : ''}
+      </div>
+      <div>
+        <div class="plate">${c.license_plate}</div>
+        <div class="model">${c.model || '-'}</div>
+        <div class="meta">${c.seat_count} ที่นั่ง • ${c.fuel_type}</div>
+      </div>
+      <div><span class="badge badge-${status}">${statusLabel(status)}</span></div>
+    </div>
+  `;
+}
+function uploadCarImage(carId) {
+  const input = document.createElement('input');
+  input.type = 'file'; input.accept = 'image/*';
+  input.onchange = e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    if (file.size > 800 * 1024) return toast('ไฟล์ใหญ่เกินไป (จำกัด 800KB)', 'error');
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const car = DB.cars.find(c => c.id === carId);
+      car.image = ev.target.result;
+      saveDB(); toast('อัปเดตรูปรถแล้ว'); navigate(currentPage);
+    };
+    reader.readAsDataURL(file);
+  };
+  input.click();
+}
+function calPrev() { calCursor.setMonth(calCursor.getMonth() - 1); renderCalendar(); }
+function calNext() { calCursor.setMonth(calCursor.getMonth() + 1); renderCalendar(); }
+function calToday() { calCursor = new Date(); renderCalendar(); }
+
+function openDayDetail(dateKey) {
+  const evts = DB.bookings.filter(b => {
+    const s = toDateKey(b.start_datetime);
+    const e = toDateKey(b.end_datetime);
+    return dateKey >= s && dateKey <= e;
+  }).sort((a,b) => new Date(a.start_datetime) - new Date(b.start_datetime));
+
+  openModal(`📅 รายการวันที่ ${fmtDateOnly(dateKey + 'T00:00')} (${evts.length} รายการ)`, `
+    ${evts.length === 0 ? '<div class="empty-state">ไม่มีรายการ</div>' : `
+      <table>
+        <thead><tr><th>เวลา</th><th>รถ</th><th>ผู้ขอ</th><th>ปลายทาง</th><th>สถานะ</th><th></th></tr></thead>
+        <tbody>
+          ${evts.map(b => {
+            const car = DB.cars.find(c => c.id === b.car_id);
+            return `<tr>
+              <td>${fmtTime(b.start_datetime)}-${fmtTime(b.end_datetime)}</td>
+              <td><strong>${car?.license_plate || '-'}</strong></td>
+              <td>${b.requester_name}</td>
+              <td>${b.destination}</td>
+              <td><span class="badge badge-${b.status}">${statusLabel(b.status)}</span></td>
+              <td><button class="btn btn-primary btn-sm" onclick="closeModal();viewBooking(${b.id})">ดู</button></td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    `}
+  `, [{ label: 'ปิด', cls: 'btn-secondary', fn: closeModal }]);
+}
+
+/* ============================================================
+   BOOKING FORM
+============================================================ */
+let passengerList = [];
+let selectedPeriod = 'morning';
+
+function renderBookingForm() {
+  const cars = DB.cars.filter(c => c.status === 'available');
+  const drivers = DB.drivers.filter(d => d.status === 'available');
+  const now = new Date();
+  const defStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 8, 0);
+  const defEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12, 0);
+  passengerList = [];
+  selectedPeriod = 'morning';
+
+  document.getElementById('page-booking').innerHTML = `
+    <h2 class="page-title">📝 จองรถราชการ</h2>
+    <div class="card">
+      <div class="form-row">
+        <div class="form-group">
+          <label>ชื่อผู้ขอใช้รถ *</label>
+          <input type="text" id="bkRequester" list="personnelList" placeholder="พิมพ์ชื่อเพื่อค้นหา" value="${currentUser.full_name}" />
+        </div>
+        <div class="form-group">
+          <label>รถ *</label>
+          <select id="bkCar">
+            <option value="">-- เลือกรถ --</option>
+            ${cars.map(c => `<option value="${c.id}">${c.license_plate} • ${c.model||'-'} • ${c.seat_count} ที่นั่ง</option>`).join('')}
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>ผู้ขับรถ</label>
+          <input type="text" id="bkDriverName" list="driverList" placeholder="เลือกหรือพิมพ์ชื่อเอง" />
+        </div>
+        <div class="form-group"></div>
+      </div>
+
+      <div class="form-group">
+        <label>ช่วงเวลา (กดปุ่มเพื่อเติมเวลา หรือแก้ไขเองได้)</label>
+        <div class="time-presets" id="timePresets">
+          <button type="button" data-period="morning" class="active" onclick="applyPeriod('morning')">🌅 เช้า (08:00-12:00)</button>
+          <button type="button" data-period="afternoon" onclick="applyPeriod('afternoon')">☀️ บ่าย (13:00-16:30)</button>
+          <button type="button" data-period="fullday" onclick="applyPeriod('fullday')">📅 เต็มวัน (08:30-16:30)</button>
+          <button type="button" data-period="custom" onclick="applyPeriod('custom')">✏️ กำหนดเอง</button>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>เวลาเริ่ม *</label>
+          <input type="datetime-local" id="bkStart" value="${toLocalISO(defStart)}" onchange="markCustom()" step="60" />
+        </div>
+        <div class="form-group">
+          <label>เวลาสิ้นสุด *</label>
+          <input type="datetime-local" id="bkEnd" value="${toLocalISO(defEnd)}" onchange="markCustom()" step="60" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group"><label>วัตถุประสงค์ *</label><input type="text" id="bkPurpose" placeholder="เช่น ประชุมราชการ" /></div>
+        <div class="form-group"><label>สถานที่ไป / ปลายทาง *</label><input type="text" id="bkDestination" placeholder="เช่น กระทรวงแรงงาน" /></div>
+      </div>
+
+      <div class="form-group">
+        <label>ผู้โดยสาร (เลือกได้ไม่จำกัดจำนวน)</label>
+        <input type="text" id="bkPassengerInput" list="personnelList" placeholder="พิมพ์ชื่อเพื่อค้นหาแล้วกด Enter" />
+        <datalist id="personnelList">
+          ${DB.personnel.map(p => `<option value="${p.name}">${p.position || ''} ${p.department ? '• '+p.department : ''}</option>`).join('')}
+        </datalist>
+        <datalist id="driverList">
+          ${drivers.map(d => `<option value="${d.full_name}"></option>`).join('')}
+        </datalist>
+        <div class="passenger-list" id="passengerList"></div>
+      </div>
+
+      <div class="fuel-box">
+        <div class="header"><h4>⛽ ข้อมูลการเติมน้ำมัน</h4></div>
+        <div class="form-group">
+          <label>มีการเติมน้ำมันหรือไม่? *</label>
+          <div class="radio-group">
+            <label><input type="radio" name="fuelNeeded" value="no" checked onchange="toggleFuelFields()" /> ไม่เติม</label>
+            <label><input type="radio" name="fuelNeeded" value="yes" onchange="toggleFuelFields()" /> เติมน้ำมัน</label>
+          </div>
+        </div>
+        <div id="fuelFields" style="display:none;">
+          <div class="form-row-3">
+            <div class="form-group">
+              <label>ชนิดน้ำมัน</label>
+              <select id="bkFuelType">
+                <option value="">-- เลือก --</option>
+                <option value="ดีเซล">ดีเซล</option>
+                <option value="เบนซิน">เบนซิน</option>
+                <option value="แก๊สโซฮอล์">แก๊สโซฮอล์</option>
+              </select>
+            </div>
+            <div class="form-group"><label>จำนวน (ลิตร)</label><input type="number" step="0.01" id="bkFuelLiters" /></div>
+            <div class="form-group"><label>เป็นเงิน (บาท)</label><input type="number" step="0.01" id="bkFuelCost" /></div>
+          </div>
+          <div class="form-group"><label>หมายเหตุการเติม</label><input type="text" id="bkFuelNote" /></div>
+          <div class="form-row">
+            <div class="form-group"><label>ผู้จัดซื้อน้ำมัน</label><input type="text" id="bkFuelBuyer" placeholder="ชื่อผู้จัดซื้อ/ตรวจรับน้ำมัน" /></div>
+            <div class="form-group"><label>ตำแหน่งผู้จัดซื้อ</label><input type="text" id="bkFuelBuyerPos" placeholder="ตำแหน่ง" /></div>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" onclick="submitBooking()">📤 ยื่นคำขอจอง</button>
+    </div>
+  `;
+  const input = document.getElementById('bkPassengerInput');
+  if (input) {
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const v = input.value.trim();
+        if (v) { addPassenger(v); input.value = ''; }
+      }
+    });
+    input.addEventListener('change', () => {
+      const v = input.value.trim();
+      if (v) { addPassenger(v); input.value = ''; }
+    });
+  }
+  renderPassengers();
+}
+function applyPeriod(period) {
+  selectedPeriod = period;
+  document.querySelectorAll('#timePresets button').forEach(b => {
+    b.classList.toggle('active', b.dataset.period === period);
+  });
+  if (period === 'custom') return;
+
+  const startEl = document.getElementById('bkStart');
+  const endEl = document.getElementById('bkEnd');
+  const start = new Date(startEl.value);
+  const baseDate = isNaN(start) ? new Date() : start;
+
+  const setTime = (d, h, m) => { const x = new Date(d); x.setHours(h, m, 0, 0); return x; };
+  const map = {
+    morning:   [setTime(baseDate, 8, 0),  setTime(baseDate, 12, 0)],
+    afternoon: [setTime(baseDate, 13, 0), setTime(baseDate, 16, 30)],
+    fullday:   [setTime(baseDate, 8, 30), setTime(baseDate, 16, 30)],
+  };
+  const [s, e] = map[period];
+  startEl.value = toLocalISO(s);
+  endEl.value = toLocalISO(e);
+}
+function markCustom() {
+  selectedPeriod = 'custom';
+  document.querySelectorAll('#timePresets button').forEach(b => {
+    b.classList.toggle('active', b.dataset.period === 'custom');
+  });
+}
+function toggleFuelFields() {
+  const val = document.querySelector('input[name="fuelNeeded"]:checked').value;
+  document.getElementById('fuelFields').style.display = val === 'yes' ? 'block' : 'none';
+}
+function addPassenger(name) {
+  if (passengerList.includes(name)) return toast('ชื่อนี้อยู่ในรายการแล้ว', 'error');
+  passengerList.push(name); renderPassengers();
+}
+function removePassenger(idx) { passengerList.splice(idx, 1); renderPassengers(); }
+function renderPassengers() {
+  const el = document.getElementById('passengerList');
+  if (!el) return;
+  el.innerHTML = passengerList.map((n, i) => `
+    <span class="passenger-tag"><span class="pos">${i+1}</span>${n}<span class="remove" onclick="removePassenger(${i})">✕</span></span>
+  `).join('');
+}
+async function submitBooking() {
+  const requesterName = document.getElementById('bkRequester').value.trim();
+  const carId = Number(document.getElementById('bkCar').value);
+  const driverName = document.getElementById('bkDriverName').value.trim();
+  const start = document.getElementById('bkStart').value;
+  const end = document.getElementById('bkEnd').value;
+  const purpose = document.getElementById('bkPurpose').value.trim();
+  const destination = document.getElementById('bkDestination').value.trim();
+  const fuelNeeded = document.querySelector('input[name="fuelNeeded"]:checked').value;
+  const fuelType = document.getElementById('bkFuelType')?.value || '';
+  const fuelLiters = document.getElementById('bkFuelLiters')?.value || '';
+  const fuelCost = document.getElementById('bkFuelCost')?.value || '';
+  const fuelNote = document.getElementById('bkFuelNote')?.value || '';
+  const fuelBuyer = document.getElementById('bkFuelBuyer')?.value || '';
+  const fuelBuyerPos = document.getElementById('bkFuelBuyerPos')?.value || '';
+
+  if (!requesterName || !carId || !start || !end || !purpose || !destination)
+    return toast('กรอกข้อมูลให้ครบถ้วน', 'error');
+  if (new Date(end) <= new Date(start)) return toast('เวลาสิ้นสุดต้องหลังเวลาเริ่ม', 'error');
+
+  const car = DB.cars.find(c => c.id === carId);
+  const totalPeople = passengerList.length + 1;
+  if (totalPeople > car.seat_count)
+    return toast(`รถคันนี้รับได้สูงสุด ${car.seat_count} ที่นั่ง — ปัจจุบัน ${totalPeople} คน`, 'error');
+
+  // ดึงข้อมูลล่าสุดก่อนตรวจสอบ Conflict เพื่อป้องกันการจองซ้ำ
+  showLoading(true, 'กำลังตรวจสอบคิวรถ...');
+  await loadDBFromCloud();
+
+  const overlap = (aS, aE, bS, bE) => new Date(aS) < new Date(bE) && new Date(aE) > new Date(bS);
+  const conflict = DB.bookings.find(b =>
+    b.car_id === carId && ['pending','approved'].includes(b.status) &&
+    overlap(start, end, b.start_datetime, b.end_datetime));
+  
+  if (conflict) {
+    showLoading(false);
+    return toast(`⚠️ รถถูกจองในช่วงเวลานี้แล้ว (${conflict.booking_code})`, 'error');
+  }
+
+  if (driverName) {
+    const dObj = DB.drivers.find(d => d.full_name === driverName);
+    if (dObj) {
+      const dConflict = DB.bookings.find(b =>
+        b.driver_id === dObj.id && ['pending','approved'].includes(b.status) &&
+        overlap(start, end, b.start_datetime, b.end_datetime));
+      if (dConflict) {
+        showLoading(false);
+        return toast('⚠️ คนขับไม่ว่างในช่วงเวลานี้', 'error');
+      }
+    }
+  }
+
+  const docInfo = generateDocNumber();
+
+  DB.bookings.push({
+    id: bookingIdSeq++,
+    booking_code: 'BK' + toDateKey(new Date()).replace(/-/g,'') + String(bookingIdSeq).padStart(3,'0'),
+    doc_number: docInfo.short,
+    doc_fiscal_year: docInfo.fiscalYear,
+    requester_name: requesterName,
+    user_id: currentUser.id,
+    car_id: carId,
+    driver_id: driverName ? (DB.drivers.find(d => d.full_name === driverName)?.id || null) : null,
+    driver_name_custom: driverName,
+    purpose, destination,
+    passengers: [...passengerList],
+    passenger_count: passengerList.length + 1,
+    period: selectedPeriod,
+    start_datetime: start, end_datetime: end,
+    status: 'pending', approver_id: null, approver_at: null,
+    fuel_needed: fuelNeeded,
+    fuel_type: fuelNeeded === 'yes' ? fuelType : '',
+    fuel_liters: fuelNeeded === 'yes' ? fuelLiters : '',
+    fuel_cost: fuelNeeded === 'yes' ? fuelCost : '',
+    fuel_note: fuelNeeded === 'yes' ? fuelNote : '',
+    fuel_buyer: fuelNeeded === 'yes' ? fuelBuyer : '',
+    fuel_buyer_pos: fuelNeeded === 'yes' ? fuelBuyerPos : '',
+    odometer_before: '', odometer_after: '',
+    driver_signature: '', guard_out_signature: '', guard_in_signature: '',
+    guard_out_time: '', guard_in_time: '',
+    created_at: toLocalISO(new Date()),
+  });
+  saveDB();
+  showLoading(false);
+  toast(`✅ ยื่นคำขอจองสำเร็จ (ที่ ${docInfo.short})`);
+  navigate('bookings');
+}
+
+/* ============================================================
+   BOOKINGS LIST
+============================================================ */
+function renderBookings() {
+  let rows = DB.bookings;
+  if (currentUser.role === 'user') rows = rows.filter(b => b.user_id === currentUser.id || b.requester_name === currentUser.full_name);
+  rows = rows.sort((a,b) => new Date(b.created_at) - new Date(a.created_at));
+
+  document.getElementById('page-bookings').innerHTML = `
+    <h2 class="page-title">📋 รายการจอง</h2>
+    <div class="card">
+      ${rows.length === 0 ? '<div class="empty-state">ยังไม่มีรายการจอง</div>' : `
+        <table>
+          <thead>
+            <tr>
+              <th>ที่</th><th>ผู้ขอ</th><th>รถ</th><th>คนขับ</th>
+              <th>ช่วงเวลา</th><th>น้ำมัน</th><th>สถานะ</th><th>จัดการ</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map(b => {
+              const car = DB.cars.find(c => c.id === b.car_id);
+              const canCancel = (b.user_id === currentUser.id || currentUser.role === 'admin')
+                && ['pending','approved'].includes(b.status);
+              const canComplete = currentUser.role === 'admin' && b.status === 'approved';
+              const canPrint = canAccessDocument(b) && ['approved','completed','pending'].includes(b.status);
+              const fuelText = b.fuel_needed === 'yes'
+                ? `<span style="color:#d97706; font-weight:600;">⛽ ${b.fuel_cost ? b.fuel_cost + ' บ.' : 'เติม'}</span>`
+                : '<span style="color:#9ca3af;">-</span>';
+              return `
+                <tr>
+                  <td><strong>ที่ ${b.doc_number || '-'}</strong><br/><span style="font-size:11px;color:#666;">${b.booking_code}</span></td>
+                  <td>${b.requester_name}</td>
+                  <td>${car?.license_plate || '-'}</td>
+                  <td>${b.driver_name_custom || '-'}</td>
+                  <td style="font-size:12px;">${fmtDate(b.start_datetime)}<br/>ถึง ${fmtDate(b.end_datetime)}</td>
+                  <td>${fuelText}</td>
+                  <td><span class="badge badge-${b.status}">${statusLabel(b.status)}</span></td>
+                  <td style="white-space:nowrap;">
+                    <button class="btn btn-secondary btn-sm" onclick="viewBooking(${b.id})">ดู</button>
+                    ${canComplete ? `<button class="btn btn-warning btn-sm" onclick="openUsageForm(${b.id})">📝</button>` : ''}
+                    ${canPrint ? `<button class="btn btn-excel btn-sm" onclick="exportBookingExcel(${b.id})">📊 Excel</button>` : ''}
+                    ${canCancel ? `<button class="btn btn-danger btn-sm" onclick="cancelBooking(${b.id})">ยกเลิก</button>` : ''}
+                  </td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      `}
+    </div>
+  `;
+}
+function viewBooking(id) {
+  const b = DB.bookings.find(x => x.id === id);
+  if (!b) return;
+  const car = DB.cars.find(c => c.id === b.car_id);
+  const approver = b.approver_id ? DB.users.find(u => u.id === b.approver_id) : null;
+  const passengers = b.passengers || [];
+  const canPrint = canAccessDocument(b);
+  openModal('รายละเอียดการจอง ' + (b.doc_number || b.booking_code), `
+    <table style="font-size:13px;">
+      <tr><th style="width:140px;">เลขที่</th><td><strong>ที่ ${b.doc_number || '-'}</strong></td></tr>
+      <tr><th>ผู้ขอใช้รถ</th><td>${b.requester_name}</td></tr>
+      <tr><th>รถ</th><td>${car?.license_plate || '-'} • ${car?.model||'-'}</td></tr>
+      <tr><th>คนขับ</th><td>${b.driver_name_custom || '-'}</td></tr>
+      <tr><th>ช่วงเวลา</th><td>${fmtDate(b.start_datetime)} ถึง ${fmtDate(b.end_datetime)}</td></tr>
+      <tr><th>ปลายทาง</th><td>${b.destination}</td></tr>
+      <tr><th>วัตถุประสงค์</th><td>${b.purpose}</td></tr>
+      <tr><th>ผู้โดยสาร</th><td>${passengers.length + 1} คน ${passengers.length ? `<ol style="margin:6px 0 0 18px; font-size:12px;">${passengers.map(p=>`<li>${p}</li>`).join('')}</ol>` : ''}</td></tr>
+      <tr><th>สถานะ</th><td><span class="badge badge-${b.status}">${statusLabel(b.status)}</span></td></tr>
+      <tr><th>ผู้อนุมัติ</th><td>${approver ? `${approver.full_name} • ${fmtDate(b.approver_at)}` : 'ยังไม่อนุมัติ'}</td></tr>
+    </table>
+  `, [
+    { label: 'ปิด', cls: 'btn-secondary', fn: closeModal },
+    ...(canPrint
+      ? [{ label: '📊 Export Excel', cls: 'btn-excel', fn: () => { closeModal(); exportBookingExcel(id); } }]
+      : [])
+  ]);
+}
+function cancelBooking(id) {
+  const b = DB.bookings.find(x => x.id === id);
+  if (!b) return;
+  if (!confirm('ยืนยันยกเลิกการจองนี้?')) return;
+  b.status = 'cancelled'; saveDB(); toast('ยกเลิกการจองแล้ว'); navigate(currentPage);
+}
+
+/* ============================================================
+   APPROVALS
+============================================================ */
+function renderApprovals() {
+  let rows = DB.bookings;
+  if (currentUser.role === 'approver') rows = rows.filter(b => b.status === 'pending');
+  else if (currentUser.role === 'admin') rows = rows.filter(b => b.status === 'pending');
+  rows = rows.sort((a,b) => new Date(a.start_datetime) - new Date(b.start_datetime));
+
+  document.getElementById('page-approvals').innerHTML = `
+    <h2 class="page-title">✅ รายการรออนุมัติ</h2>
+    <div class="card">
+      ${rows.length === 0 ? '<div class="empty-state">ไม่มีรายการที่ต้องอนุมัติ</div>' : `
+        <table>
+          <thead><tr><th>ที่</th><th>ผู้ขอ</th><th>รถ</th><th>ช่วงเวลา</th><th>น้ำมัน</th><th>จัดการ</th></tr></thead>
+          <tbody>
+            ${rows.map(b => {
+              const car = DB.cars.find(c => c.id === b.car_id);
+              return `
+                <tr>
+                  <td><strong>ที่ ${b.doc_number}</strong></td>
+                  <td>${b.requester_name}</td>
+                  <td>${car?.license_plate || '-'}</td>
+                  <td style="font-size:12px;">${fmtDate(b.start_datetime)}<br/>ถึง ${fmtDate(b.end_datetime)}</td>
+                  <td>${b.fuel_needed === 'yes' ? `⛽ ${b.fuel_cost||'-'} บ.` : '-'}</td>
+                  <td style="white-space:nowrap;">
+                    <button class="btn btn-success btn-sm" onclick="approveBooking(${b.id})">✅ อนุมัติ</button>
+                    <button class="btn btn-danger btn-sm" onclick="rejectBooking(${b.id})">❌ ปฏิเสธ</button>
+                  </td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      `}
+    </div>
+  `;
+}
+function approveBooking(id) {
+  const b = DB.bookings.find(x => x.id === id);
+  if (!b) return;
+  if (!['approver','admin'].includes(currentUser.role)) return toast('ไม่มีสิทธิ์อนุมัติ', 'error');
+  if (b.status !== 'pending') return toast('รายการนี้ถูกดำเนินการแล้ว', 'error');
+  b.status = 'approved'; b.approver_id = currentUser.id; b.approver_at = toLocalISO(new Date());
+  saveDB();
+  toast('✅ อนุมัติสำเร็จ');
+  navigate(currentPage);
+}
+function rejectBooking(id) {
+  const b = DB.bookings.find(x => x.id === id);
+  if (!b) return;
+  openModal('ยืนยันการปฏิเสธ', `
+    <div class="form-group"><label>เหตุผล *</label><textarea id="rejectNote" rows="3"></textarea></div>
+  `, [
+    { label: 'ยกเลิก', cls: 'btn-secondary', fn: closeModal },
+    { label: '❌ ยืนยัน', cls: 'btn-danger', fn: () => {
+        const note = document.getElementById('rejectNote').value.trim();
+        if (!note) return toast('กรุณากรอกเหตุผล', 'error');
+        b.status = 'rejected'; b.reject_note = note;
+        saveDB(); closeModal(); toast('ปฏิเสธแล้ว'); navigate(currentPage);
+      } }
+  ]);
+}
+
+/* ============================================================
+   USAGE FORM
+============================================================ */
+function openUsageForm(id) {
+  const b = DB.bookings.find(x => x.id === id);
+  if (!b) return;
+  openModal(`📝 บันทึกการใช้รถ ที่ ${b.doc_number}`, `
+    <h4 style="margin-bottom:10px; color:#1e3a8a; font-size:14px;">⛽ น้ำมัน</h4>
+    <div class="form-group">
+      <label>มีการเติมน้ำมัน?</label>
+      <div class="radio-group">
+        <label><input type="radio" name="uFuelNeeded" value="no" ${b.fuel_needed!=='yes'?'checked':''} onchange="toggleUFuel()" /> ไม่เติม</label>
+        <label><input type="radio" name="uFuelNeeded" value="yes" ${b.fuel_needed==='yes'?'checked':''} onchange="toggleUFuel()" /> เติม</label>
+      </div>
+    </div>
+    <div id="uFuelFields" style="display:${b.fuel_needed==='yes'?'block':'none'};">
+      <div class="form-row-3">
+        <div class="form-group">
+          <label>ชนิด</label>
+          <select id="uFuelType">
+            <option value="">-- เลือก --</option>
+            <option ${b.fuel_type==='ดีเซล'?'selected':''}>ดีเซล</option>
+            <option ${b.fuel_type==='เบนซิน'?'selected':''}>เบนซิน</option>
+            <option ${b.fuel_type==='แก๊สโซฮอล์'?'selected':''}>แก๊สโซฮอล์</option>
+          </select>
+        </div>
+        <div class="form-group"><label>ลิตร</label><input type="number" step="0.01" id="uFuelLiters" value="${b.fuel_liters||''}" /></div>
+        <div class="form-group"><label>บาท</label><input type="number" step="0.01" id="uFuelCost" value="${b.fuel_cost||''}" /></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>ผู้จัดซื้อน้ำมัน</label><input id="uFuelBuyer" value="${b.fuel_buyer||''}" /></div>
+        <div class="form-group"><label>ตำแหน่ง</label><input id="uFuelBuyerPos" value="${b.fuel_buyer_pos||''}" /></div>
+      </div>
+    </div>
+    <h4 style="margin: 14px 0 10px; color:#1e3a8a; font-size:14px;">🛣 เลขกิโลเมตร</h4>
+    <div class="form-row">
+      <div class="form-group"><label>ก่อนไป</label><input type="number" id="uOdoBefore" value="${b.odometer_before||''}" /></div>
+      <div class="form-group"><label>กลับ</label><input type="number" id="uOdoAfter" value="${b.odometer_after||''}" /></div>
+    </div>
+    <h4 style="margin: 14px 0 10px; color:#1e3a8a; font-size:14px;">🚪 รปภ.</h4>
+    <div class="form-row">
+      <div class="form-group"><label>เวลารถออก</label><input type="datetime-local" id="uGuardOut" value="${b.guard_out_time || toLocalISO(new Date())}" step="60" /></div>
+      <div class="form-group"><label>เวลารถเข้า</label><input type="datetime-local" id="uGuardIn" value="${b.guard_in_time || ''}" step="60" /></div>
+    </div>
+    <h4 style="margin: 14px 0 10px; color:#1e3a8a; font-size:14px;">✍️ ลายเซ็น</h4>
+    <div class="form-row">
+      <div>
+        <label style="font-size:12px;font-weight:600;">พขร.</label>
+        <canvas class="sig-pad" id="sigDriver" width="300" height="100"></canvas>
+        <button type="button" class="btn btn-secondary btn-sm" style="margin-top:4px;" onclick="clearSig('sigDriver')">ล้าง</button>
+      </div>
+      <div>
+        <label style="font-size:12px;font-weight:600;">รปภ. ขาออก</label>
+        <canvas class="sig-pad" id="sigGuardOut" width="300" height="100"></canvas>
+        <button type="button" class="btn btn-secondary btn-sm" style="margin-top:4px;" onclick="clearSig('sigGuardOut')">ล้าง</button>
+      </div>
+    </div>
+    <div class="form-row" style="margin-top:10px;">
+      <div>
+        <label style="font-size:12px;font-weight:600;">รปภ. ขาเข้า</label>
+        <canvas class="sig-pad" id="sigGuardIn" width="300" height="100"></canvas>
+        <button type="button" class="btn btn-secondary btn-sm" style="margin-top:4px;" onclick="clearSig('sigGuardIn')">ล้าง</button>
+      </div>
+    </div>
+  `, [
+    { label: 'ยกเลิก', cls: 'btn-secondary', fn: closeModal },
+    { label: '💾 บันทึก', cls: 'btn-success', fn: () => saveUsage(id) }
+  ], 'modal-lg');
+
+  setTimeout(() => {
+    initSigPad('sigDriver', b.driver_signature);
+    initSigPad('sigGuardOut', b.guard_out_signature);
+    initSigPad('sigGuardIn', b.guard_in_signature);
+  }, 50);
+}
+function toggleUFuel() {
+  const val = document.querySelector('input[name="uFuelNeeded"]:checked').value;
+  document.getElementById('uFuelFields').style.display = val === 'yes' ? 'block' : 'none';
+}
+const sigData = {};
+function initSigPad(canvasId, initialData) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  ctx.strokeStyle = '#1e3a8a'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  if (initialData) {
+    const img = new Image();
+    img.onload = () => ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    img.src = initialData; sigData[canvasId] = initialData;
+  } else sigData[canvasId] = '';
+  let drawing = false;
+  const getPos = e => {
+    const r = canvas.getBoundingClientRect();
+    const x = (e.touches ? e.touches[0].clientX : e.clientX) - r.left;
+    const y = (e.touches ? e.touches[0].clientY : e.clientY) - r.top;
+    return { x: x * (canvas.width/r.width), y: y * (canvas.height/r.height) };
+  };
+  const start = e => { drawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); e.preventDefault(); };
+  const move = e => { if (!drawing) return; const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); sigData[canvasId] = canvas.toDataURL(); e.preventDefault(); };
+  const stop = () => { drawing = false; };
+  canvas.addEventListener('mousedown', start);
+  canvas.addEventListener('mousemove', move);
+  canvas.addEventListener('mouseup', stop);
+  canvas.addEventListener('mouseleave', stop);
+  canvas.addEventListener('touchstart', start, { passive: false });
+  canvas.addEventListener('touchmove', move, { passive: false });
+  canvas.addEventListener('touchend', stop);
+}
+function clearSig(canvasId) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  sigData[canvasId] = '';
+}
+function saveUsage(id) {
+  const b = DB.bookings.find(x => x.id === id);
+  if (!b) return;
+  const fuelNeeded = document.querySelector('input[name="uFuelNeeded"]:checked').value;
+  b.fuel_needed = fuelNeeded;
+  if (fuelNeeded === 'yes') {
+    b.fuel_type = document.getElementById('uFuelType').value;
+    b.fuel_liters = document.getElementById('uFuelLiters').value;
+    b.fuel_cost = document.getElementById('uFuelCost').value;
+    b.fuel_buyer = document.getElementById('uFuelBuyer').value;
+    b.fuel_buyer_pos = document.getElementById('uFuelBuyerPos').value;
+  } else { b.fuel_type = ''; b.fuel_liters = ''; b.fuel_cost = ''; b.fuel_buyer = ''; b.fuel_buyer_pos = ''; }
+  b.odometer_before = document.getElementById('uOdoBefore').value;
+  b.odometer_after = document.getElementById('uOdoAfter').value;
+  b.guard_out_time = document.getElementById('uGuardOut').value;
+  b.guard_in_time = document.getElementById('uGuardIn').value;
+  b.driver_signature = sigData['sigDriver'] || '';
+  b.guard_out_signature = sigData['sigGuardOut'] || '';
+  b.guard_in_signature = sigData['sigGuardIn'] || '';
+  b.status = 'completed';
+  saveDB(); closeModal(); toast('✅ บันทึกเรียบร้อย'); navigate(currentPage);
+}
+
+/* ============================================================
+   📊 EXPORT EXCEL
+============================================================ */
+async function exportBookingExcel(id) {
+  const b = DB.bookings.find(x => x.id === id);
+  if (!b) return;
+  if (!canAccessDocument(b)) return toast('🔒 ไม่มีสิทธิ์พิมพ์ใบนี้', 'error');
+
+  const car = DB.cars.find(c => c.id === b.car_id);
+  const requester = DB.personnel.find(p => p.name === b.requester_name);
+  const passengers = b.passengers || [];
+
+  const wb = new ExcelJS.Workbook();
+  wb.creator = `${APP_NAME} ${APP_ORG}`;
+  const ws = wb.addWorksheet('ใบขออนุญาตใช้รถ', {
+    pageSetup: {
+      paperSize: 9, orientation: 'portrait',
+      fitToPage: true, fitToWidth: 1, fitToHeight: 1,
+      margins: { left: 0.4, right: 0.4, top: 0.4, bottom: 0.4, header: 0.2, footer: 0.2 },
+      horizontalCentered: true,
+    },
+  });
+
+  ws.columns = [
+    { width: 28 },
+    { width: 14 }, { width: 14 }, { width: 14 },
+    { width: 28 },
+    { width: 14 }, { width: 14 }, { width: 14 },
+  ];
+
+  const FONT      = { name: 'TH SarabunPSK', size: 16 };
+  const FONT_B    = { name: 'TH SarabunPSK', size: 16, bold: true };
+  const FONT_TTL  = { name: 'TH SarabunPSK', size: 20, bold: true };
+  const ROW_H     = 22;
+
+  let row = 1;
+
+  ws.mergeCells(`A${row}:H${row}`);
+  const t = ws.getCell(`A${row}`);
+  t.value = 'ใบขออนุญาตใช้รถยนต์ราชการ';
+  t.font = FONT_TTL;
+  t.alignment = { horizontal: 'center', vertical: 'middle' };
+  ws.getRow(row).height = 30;
+  row++;
+
+  ws.mergeCells(`E${row}:H${row}`);
+  ws.getCell(`E${row}`).value = `เลขที่ ${b.doc_number || '................'}`;
+  ws.getCell(`E${row}`).font = FONT;
+  ws.getCell(`E${row}`).alignment = { horizontal: 'right', vertical: 'middle' };
+  ws.getRow(row).height = ROW_H;
+  row++;
+
+  ws.mergeCells(`E${row}:H${row}`);
+  ws.getCell(`E${row}`).value = `วันที่ ${fmtThaiDate(b.created_at)}`;
+  ws.getCell(`E${row}`).font = FONT;
+  ws.getCell(`E${row}`).alignment = { horizontal: 'right', vertical: 'middle' };
+  ws.getRow(row).height = ROW_H;
+  row += 2;
+
+  ws.mergeCells(`A${row}:H${row}`);
+  ws.getCell(`A${row}`).value = `เรียน  ผู้อำนวยการ${APP_ORG}/ผู้มีอำนาจสั่งใช้รถยนต์ราชการ`;
+  ws.getCell(`A${row}`).font = FONT_B;
+  ws.getCell(`A${row}`).alignment = { horizontal: 'left', vertical: 'middle' };
+  ws.getRow(row).height = ROW_H;
+  row += 2;
+
+  const pos = requester?.position || '.................................................';
+  ws.mergeCells(`A${row}:H${row}`);
+  ws.getCell(`A${row}`).value = `        ข้าพเจ้า  ${b.requester_name}  ตำแหน่ง  ${pos}  ขออนุญาตใช้รถยนต์ราชการ เพื่อ  ${b.purpose}`;
+  ws.getCell(`A${row}`).font = FONT;
+  ws.getCell(`A${row}`).alignment = { horizontal: 'left', vertical: 'middle' };
+  ws.getRow(row).height = ROW_H;
+  row++;
+
+  ws.mergeCells(`A${row}:H${row}`);
+  ws.getCell(`A${row}`).value = `สถานที่  ${b.destination}`;
+  ws.getCell(`A${row}`).font = FONT;
+  ws.getRow(row).height = ROW_H;
+  row++;
+
+  const startD = new Date(b.start_datetime);
+  const endD = new Date(b.end_datetime);
+  const sameDay = startD.toDateString() === endD.toDateString();
+  const dateRange = sameDay
+    ? `ในวันที่ ${fmtThaiDate(b.start_datetime)}  ระหว่างเวลา ${fmtTime(b.start_datetime)} - ${fmtTime(b.end_datetime)} น.`
+    : `ในวันที่ ${fmtThaiDate(b.start_datetime)} ถึง ${fmtThaiDate(b.end_datetime)}  ระหว่างเวลา ${fmtTime(b.start_datetime)} - ${fmtTime(b.end_datetime)} น.`;
+  ws.mergeCells(`A${row}:H${row}`);
+  ws.getCell(`A${row}`).value = dateRange;
+  ws.getCell(`A${row}`).font = FONT;
+  ws.getRow(row).height = ROW_H;
+  row++;
+
+  ws.mergeCells(`A${row}:H${row}`);
+  ws.getCell(`A${row}`).value = 'โดยมีผู้ร่วมเดินทาง ดังนี้';
+  ws.getCell(`A${row}`).font = FONT;
+  ws.getRow(row).height = ROW_H;
+  row++;
+
+  const travelers = [b.requester_name, ...passengers];
+  const displayTravelers = travelers.slice(1);
+  
+  if (displayTravelers.length > 0) {
+    displayTravelers.forEach((name, i) => {
+      ws.getCell(`A${row}`).value = `${i + 1}.`;
+      ws.getCell(`A${row}`).font = FONT;
+      ws.getCell(`A${row}`).alignment = { horizontal: 'right', vertical: 'middle', indent: 1 };
+
+      ws.mergeCells(`B${row}:H${row}`);
+      ws.getCell(`B${row}`).value = name;
+      ws.getCell(`B${row}`).font = FONT;
+      ws.getCell(`B${row}`).alignment = { horizontal: 'left', vertical: 'middle', indent: 1 };
+      ws.getRow(row).height = ROW_H;
+      row++;
+    });
+  } else {
+    ws.mergeCells(`A${row}:H${row}`);
+    ws.getCell(`A${row}`).value = '       (ไม่มี)';
+    ws.getCell(`A${row}`).font = FONT;
+    ws.getCell(`A${row}`).alignment = { horizontal: 'left', vertical: 'middle' };
+    ws.getRow(row).height = ROW_H;
+    row++;
+  }
+
+  const hasFuel = b.fuel_needed === 'yes';
+  ws.mergeCells(`A${row}:H${row}`);
+  ws.getCell(`A${row}`).value = `ค่าน้ำมัน   ${hasFuel ? '☑' : '☐'} มี          ${!hasFuel ? '☑' : '☐'} ไม่มี`;
+  ws.getCell(`A${row}`).font = FONT;
+  ws.getCell(`A${row}`).alignment = { horizontal: 'right', vertical: 'middle' };
+  ws.getRow(row).height = ROW_H;
+  row += 2;
+
+  ws.mergeCells(`A${row}:H${row}`);
+  ws.getCell(`A${row}`).value = '';
+  ws.getRow(row).height = ROW_H;
+  row++;
+
+  // แบ่งช่องเซ็นชื่อผู้ขอใช้รถ (ซ้าย) และหัวหน้าฝ่าย (ขวา)
+  ws.mergeCells(`A${row}:D${row}`);
+  ws.getCell(`A${row}`).value = `ลงชื่อ .................................................. ผู้ขอใช้รถ`;
+  ws.getCell(`A${row}`).font = FONT;
+  ws.getCell(`A${row}`).alignment = { horizontal: 'center', vertical: 'middle' };
+  ws.getRow(row).height = 50;
+
+  ws.mergeCells(`E${row}:H${row}`);
+  ws.getCell(`E${row}`).value = `ลงชื่อ .................................................. หัวหน้าฝ่าย/หน.กลุ่ม`;
+  ws.getCell(`E${row}`).font = FONT;
+  ws.getCell(`E${row}`).alignment = { horizontal: 'center', vertical: 'middle' };
+  row++;
+
+  ws.mergeCells(`A${row}:D${row}`);
+  ws.getCell(`A${row}`).value = `( ${b.requester_name} )`;
+  ws.getCell(`A${row}`).font = FONT;
+  ws.getCell(`A${row}`).alignment = { horizontal: 'center', vertical: 'middle' };
+
+  ws.mergeCells(`E${row}:H${row}`);
+  ws.getCell(`E${row}`).value = `( ................................................. )`;
+  ws.getCell(`E${row}`).font = FONT;
+  ws.getCell(`E${row}`).alignment = { horizontal: 'center', vertical: 'middle' };
+  ws.getRow(row).height = ROW_H;
+  row += 2;
+
+  ws.mergeCells(`A${row}:H${row}`);
+  ws.getCell(`A${row}`).border = { bottom: { style: 'thin' } };
+  ws.getRow(row).height = 6;
+  row++;
+
+  ws.mergeCells(`A${row}:H${row}`);
+  ws.getCell(`A${row}`).value = 'การอนุญาต';
+  ws.getCell(`A${row}`).font = FONT_B;
+  ws.getCell(`A${row}`).alignment = { horizontal: 'center', vertical: 'middle' };
+  ws.getRow(row).height = ROW_H;
+  row++;
+
+  const carList1 = DB.cars.slice(0, 5);
+  const carList2 = DB.cars.slice(5);
+
+  const fillCarRow = (rowIdx, cars, withLabel) => {
+    ws.getCell(`A${rowIdx}`).value = withLabel ? 'อนุญาตให้ใช้รถยนต์หมายเลขทะเบียน' : '';
+    ws.getCell(`A${rowIdx}`).font = FONT;
+    ws.getCell(`A${rowIdx}`).alignment = { horizontal: 'left', vertical: 'middle' };
+
+    cars.forEach((c, i) => {
+      const colLetter = ['B','C','D','E','F','G','H'][i];
+      const isThis = c.id === b.car_id;
+      const cell = ws.getCell(`${colLetter}${rowIdx}`);
+      cell.value = `${isThis ? '☑' : '☐'} ${c.license_plate}`;
+      cell.font = FONT;
+      cell.alignment = { horizontal: 'center', vertical: 'middle' };
+    });
+    for (let i = cars.length; i < 7; i++) {
+      const colLetter = ['B','C','D','E','F','G','H'][i];
+      ws.getCell(`${colLetter}${rowIdx}`).value = '';
+    }
+    ws.getRow(rowIdx).height = ROW_H;
+  };
+  fillCarRow(row, carList1, true); row++;
+  fillCarRow(row, carList2, false); row++;
+
+  const driverName = b.driver_name_custom || '.....................................................';
+  ws.mergeCells(`A${row}:H${row}`);
+  ws.getCell(`A${row}`).value = `โดยมอบหมายให้  ${driverName}  เป็นผู้ขับรถยนต์`;
+  ws.getCell(`A${row}`).font = FONT;
+  ws.getCell(`A${row}`).alignment = { horizontal: 'left', vertical: 'middle' };
+  ws.getRow(row).height = ROW_H;
+  row += 2;
+
+  ws.mergeCells(`D${row}:H${row}`);
+  ws.getCell(`D${row}`).value = `ลงชื่อ ..................................................`;
+  ws.getCell(`D${row}`).font = FONT;
+  ws.getCell(`D${row}`).alignment = { horizontal: 'center', vertical: 'middle' };
+  ws.getRow(row).height = ROW_H;
+  row++;
+
+  ws.mergeCells(`D${row}:H${row}`);
+  ws.getCell(`D${row}`).value = `( ................................................. )`;
+  ws.getCell(`D${row}`).font = FONT;
+  ws.getCell(`D${row}`).alignment = { horizontal: 'center', vertical: 'middle' };
+  ws.getRow(row).height = ROW_H;
+  row++;
+
+  ws.mergeCells(`D${row}:H${row}`);
+  ws.getCell(`D${row}`).value = `ผู้อำนวยการ${APP_ORG} / ผู้แทน`;
+  ws.getCell(`D${row}`).font = FONT;
+  ws.getCell(`D${row}`).alignment = { horizontal: 'center', vertical: 'middle' };
+  ws.getRow(row).height = ROW_H;
+  row += 2;
+
+  ws.mergeCells(`A${row}:H${row}`);
+  ws.getCell(`A${row}`).border = { bottom: { style: 'thin' } };
+  ws.getRow(row).height = 6;
+  row++;
+
+  ws.mergeCells(`A${row}:H${row}`);
+  ws.getCell(`A${row}`).value = 'การขออนุมัติเบิกจ่ายน้ำมัน';
+  ws.getCell(`A${row}`).font = FONT_B;
+  ws.getCell(`A${row}`).alignment = { horizontal: 'center', vertical: 'middle' };
+  ws.getRow(row).height = ROW_H;
+  row++;
+
+  const ft = b.fuel_type || '';
+  const fuelLine = `${ft === 'ดีเซล' ? '☑' : '☐'} ดีเซล    ${ft === 'เบนซิน' ? '☑' : '☐'} เบนซิน    ${ft === 'แก๊สโซฮอล์' ? '☑' : '☐'} แก๊สโซฮอล์    จำนวน ${b.fuel_liters || '................'} ลิตร    เป็นเงิน ${b.fuel_cost || '................'} บาท`;
+  ws.mergeCells(`A${row}:H${row}`);
+  ws.getCell(`A${row}`).value = fuelLine;
+  ws.getCell(`A${row}`).font = FONT;
+  ws.getCell(`A${row}`).alignment = { horizontal: 'left', vertical: 'middle' };
+  ws.getRow(row).height = ROW_H;
+  row++;
+
+  const buyer = b.fuel_buyer || '.....................................................';
+  const buyerPos = b.fuel_buyer_pos || '.....................................................';
+  ws.mergeCells(`A${row}:H${row}`);
+  ws.getCell(`A${row}`).value = `และขออนุมัติให้  ${buyer}  ตำแหน่ง  ${buyerPos}  เป็นผู้จัดซื้อและตรวจรับน้ำมันในครั้งนี้`;
+  ws.getCell(`A${row}`).font = FONT;
+  ws.getCell(`A${row}`).alignment = { horizontal: 'left', vertical: 'middle' };
+  ws.getRow(row).height = ROW_H;
+  row += 2;
+
+  ws.mergeCells(`A${row}:D${row}`);
+  ws.getCell(`A${row}`).value = `ลงชื่อ ................................... ผู้ขออนุมัติ`;
+  ws.getCell(`A${row}`).font = FONT;
+  ws.getCell(`A${row}`).alignment = { horizontal: 'left', vertical: 'middle', indent: 2 };
+
+  ws.mergeCells(`E${row}:H${row}`);
+  ws.getCell(`E${row}`).value = `ลงชื่อ ................................... ผู้อนุมัติ`;
+  ws.getCell(`E${row}`).font = FONT;
+  ws.getCell(`E${row}`).alignment = { horizontal: 'left', vertical: 'middle', indent: 2 };
+  ws.getRow(row).height = ROW_H;
+  row++;
+
+  ws.mergeCells(`A${row}:D${row}`);
+  ws.getCell(`A${row}`).value = `( ................................... )`;
+  ws.getCell(`A${row}`).font = FONT;
+  ws.getCell(`A${row}`).alignment = { horizontal: 'left', vertical: 'middle', indent: 4 };
+
+  ws.mergeCells(`E${row}:H${row}`);
+  ws.getCell(`E${row}`).value = `( ................................... )`;
+  ws.getCell(`E${row}`).font = FONT;
+  ws.getCell(`E${row}`).alignment = { horizontal: 'left', vertical: 'middle', indent: 4 };
+  ws.getRow(row).height = ROW_H;
+  row += 2;
+
+  ws.mergeCells(`A${row}:H${row}`);
+  ws.getCell(`A${row}`).border = { bottom: { style: 'thin' } };
+  ws.getRow(row).height = 6;
+  row++;
+
+  ws.mergeCells(`A${row}:D${row}`);
+  ws.getCell(`A${row}`).value = 'บันทึก พขร.';
+  ws.getCell(`A${row}`).font = FONT_B;
+  ws.getCell(`A${row}`).alignment = { horizontal: 'center', vertical: 'middle' };
+  ws.mergeCells(`E${row}:H${row}`);
+  ws.getCell(`E${row}`).value = 'บันทึก รปภ.';
+  ws.getCell(`E${row}`).font = FONT_B;
+  ws.getCell(`E${row}`).alignment = { horizontal: 'center', vertical: 'middle' };
+  ws.getCell(`E${row}`).border = { ...(ws.getCell(`E${row}`).border || {}), left: { style: 'medium' } };
+  ws.getRow(row).height = ROW_H;
+  row++;
+
+  ws.mergeCells(`A${row}:D${row}`);
+  ws.getCell(`A${row}`).value = `เลขกิโลเมตรก่อนไป  ${b.odometer_before || '........................'}`;
+  ws.getCell(`A${row}`).font = FONT;
+  ws.getCell(`A${row}`).alignment = { horizontal: 'left', vertical: 'middle' };
+
+  // รปภ. ขาออก
+  ws.mergeCells(`E${row}:H${row}`);
+  ws.getCell(`E${row}`).value = `เวลารถออกจากสถาบันฯ ${b.guard_out_time ? fmtTime(b.guard_out_time) : '..........'} น. วันที่ ${b.guard_out_time ? fmtDateOnly(b.guard_out_time) : '......./......./.......'}`;
+  ws.getCell(`E${row}`).font = FONT;
+  ws.getCell(`E${row}`).alignment = { horizontal: 'left', vertical: 'middle' };
+  ws.getCell(`E${row}`).border = { ...(ws.getCell(`E${row}`).border || {}), left: { style: 'medium' } };
+  ws.getRow(row).height = ROW_H;
+  row++;
+
+  ws.mergeCells(`A${row}:D${row}`);
+  ws.getCell(`A${row}`).value = `เลขกิโลเมตรกลับ  ${b.odometer_after || '........................'}`;
+  ws.getCell(`A${row}`).font = FONT;
+  ws.getCell(`A${row}`).alignment = { horizontal: 'left', vertical: 'middle' };
+
+  // รปภ. ขาเข้า
+  ws.mergeCells(`E${row}:H${row}`);
+  ws.getCell(`E${row}`).value = `เวลากลับเข้าสถาบันฯ ${b.guard_in_time ? fmtTime(b.guard_in_time) : '..........'} น. วันที่ ${b.guard_in_time ? fmtDateOnly(b.guard_in_time) : '......./......./.......'}`;
+  ws.getCell(`E${row}`).font = FONT;
+  ws.getCell(`E${row}`).alignment = { horizontal: 'left', vertical: 'middle' };
+  ws.getCell(`E${row}`).border = { ...(ws.getCell(`E${row}`).border || {}), left: { style: 'medium' } };
+  ws.getRow(row).height = ROW_H;
+  row++;
+
+  // พื้นที่เซ็นชื่อ พขร. (ซ้าย)
+  ws.mergeCells(`A${row}:D${row}`);
+  const signRowDriver = row;
+  ws.getRow(row).height = 45;
+  
+  // พื้นที่เซ็นชื่อ รปภ. ขาออก (ขวา)
+  ws.mergeCells(`E${row}:H${row}`);
+  ws.getCell(`E${row}`).border = { ...(ws.getCell(`E${row}`).border || {}), left: { style: 'medium' } };
+  const signRowGuardOut = row;
+  row++;
+
+  // รปภ. ขาออก ลงชื่อ
+  ws.mergeCells(`E${row}:H${row}`);
+  ws.getCell(`E${row}`).value = `ลงชื่อ .................................. รปภ. (ขาออก)`;
+  ws.getCell(`E${row}`).font = FONT;
+  ws.getCell(`E${row}`).alignment = { horizontal: 'center', vertical: 'middle' };
+  ws.getCell(`E${row}`).border = { ...(ws.getCell(`E${row}`).border || {}), left: { style: 'medium' } };
+  ws.getRow(row).height = ROW_H;
+  
+  // พขร. ลงชื่อ
+  ws.mergeCells(`A${row}:D${row}`);
+  ws.getCell(`A${row}`).value = `ลงชื่อ .................................. พขร.`;
+  ws.getCell(`A${row}`).font = FONT;
+  ws.getCell(`A${row}`).alignment = { horizontal: 'center', vertical: 'middle' };
+  row++;
+
+  ws.mergeCells(`A${row}:D${row}`);
+  ws.getCell(`A${row}`).value = `( ${b.driver_name_custom || '.....................................'} )`;
+  ws.getCell(`A${row}`).font = FONT;
+  ws.getCell(`A${row}`).alignment = { horizontal: 'center', vertical: 'middle' };
+  
+  ws.mergeCells(`E${row}:H${row}`);
+  ws.getCell(`E${row}`).value = `( ................................................. )`;
+  ws.getCell(`E${row}`).font = FONT;
+  ws.getCell(`E${row}`).alignment = { horizontal: 'center', vertical: 'middle' };
+  ws.getCell(`E${row}`).border = { ...(ws.getCell(`E${row}`).border || {}), left: { style: 'medium' } };
+  ws.getRow(row).height = ROW_H;
+  row++;
+
+  // รปภ. ขาเข้า ลงชื่อ
+  ws.mergeCells(`A${row}:D${row}`);
+  ws.getCell(`A${row}`).value = '';
+  ws.mergeCells(`E${row}:H${row}`);
+  const signRowGuardIn = row;
+  ws.getCell(`E${row}`).border = { ...(ws.getCell(`E${row}`).border || {}), left: { style: 'medium' } };
+  ws.getRow(row).height = 45;
+  row++;
+
+  ws.mergeCells(`A${row}:D${row}`);
+  ws.mergeCells(`E${row}:H${row}`);
+  ws.getCell(`E${row}`).value = `ลงชื่อ .................................. รปภ. (ขาเข้า)`;
+  ws.getCell(`E${row}`).font = FONT;
+  ws.getCell(`E${row}`).alignment = { horizontal: 'center', vertical: 'middle' };
+  ws.getCell(`E${row}`).border = { ...(ws.getCell(`E${row}`).border || {}), left: { style: 'medium' } };
+  ws.getRow(row).height = ROW_H;
+  row++;
+
+  ws.mergeCells(`A${row}:D${row}`);
+  ws.mergeCells(`E${row}:H${row}`);
+  ws.getCell(`E${row}`).value = `( ................................................. )`;
+  ws.getCell(`E${row}`).font = FONT;
+  ws.getCell(`E${row}`).alignment = { horizontal: 'center', vertical: 'middle' };
+  ws.getCell(`E${row}`).border = { ...(ws.getCell(`E${row}`).border || {}), left: { style: 'medium' } };
+  ws.getRow(row).height = ROW_H;
+  row++;
+
+  if (b.driver_signature) {
+    try {
+      const imgId = wb.addImage({ base64: b.driver_signature, extension: 'png' });
+      ws.addImage(imgId, { tl: { col: 1.5, row: signRowDriver - 1 + 0.15 }, ext: { width: 130, height: 40 }, editAs: 'oneCell' });
+    } catch(e) { console.warn('img err', e); }
+  }
+  if (b.guard_out_signature) {
+    try {
+      const imgId = wb.addImage({ base64: b.guard_out_signature, extension: 'png' });
+      ws.addImage(imgId, { tl: { col: 5.3, row: signRowGuardOut - 1 + 0.15 }, ext: { width: 130, height: 40 }, editAs: 'oneCell' });
+    } catch(e) { console.warn('img err', e); }
+  }
+  if (b.guard_in_signature) {
+    try {
+      const imgId = wb.addImage({ base64: b.guard_in_signature, extension: 'png' });
+      ws.addImage(imgId, { tl: { col: 5.3, row: signRowGuardIn - 1 + 0.15 }, ext: { width: 130, height: 40 }, editAs: 'oneCell' });
+    } catch(e) { console.warn('img err', e); }
+  }
+
+  const buf = await wb.xlsx.writeBuffer();
+  saveAs(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }),
+    `ใบขออนุญาตใช้รถ_${(b.doc_number||'').replace(/\//g,'-')}_${b.requester_name}.xlsx`);
+  toast(`✅ ส่งออก Excel สำเร็จ (ที่ ${b.doc_number})`);
+}
+
+/* ============================================================
+   CARS MANAGEMENT
+============================================================ */
+function renderCars() {
+  document.getElementById('page-cars').innerHTML = `
+    <h2 class="page-title">🚙 จัดการรถ</h2>
+    <div class="card"><div class="car-grid">${DB.cars.map(c => `
+      <div class="car-tile ${c.status}">
+        <div class="car-img">
+          ${c.image ? `<img src="${c.image}"/>` : '<div class="placeholder">🚗</div>'}
+          <button class="upload-btn" onclick="uploadCarImage(${c.id})">📷</button>
+        </div>
+        <div>
+          <div class="plate">${c.license_plate}</div>
+          <div class="model">${c.model || '-'}</div>
+          <div class="meta">${c.seat_count} ที่นั่ง • ${c.fuel_type}</div>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-warning btn-sm" onclick="openCarModal(${c.id})">แก้ไข</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteCar(${c.id})">ลบ</button>
+        </div>
+      </div>
+    `).join('')}</div></div>
+    <div class="card"><button class="btn btn-primary" onclick="openCarModal()">+ เพิ่มรถใหม่</button></div>
+  `;
+}
+function openCarModal(id) {
+  const car = id ? DB.cars.find(c => c.id === id) : { license_plate:'', model:'', car_type:'sedan', seat_count:4, fuel_type:'diesel', status:'available' };
+  openModal(id ? 'แก้ไขรถ' : 'เพิ่มรถใหม่', `
+    <div class="form-row">
+      <div class="form-group"><label>ทะเบียน *</label><input id="cPlate" value="${car.license_plate}"/></div>
+      <div class="form-group"><label>จำนวนที่นั่ง</label><input type="number" id="cSeat" value="${car.seat_count}"/></div>
+    </div>
+    <div class="form-group"><label>รุ่น/ลักษณะรถ</label><input id="cModel" value="${car.model||''}" /></div>
+    <div class="form-row">
+      <div class="form-group"><label>ประเภท</label><select id="cType">${['sedan','van','pickup','suv','bus','truck'].map(t => `<option value="${t}" ${car.car_type===t?'selected':''}>${t}</option>`).join('')}</select></div>
+      <div class="form-group"><label>เชื้อเพลิง</label><select id="cFuel">${['diesel','gasoline','gasohol','electric','hybrid'].map(f => `<option value="${f}" ${car.fuel_type===f?'selected':''}>${f}</option>`).join('')}</select></div>
+    </div>
+    <div class="form-group"><label>สถานะ</label><select id="cStatus">${['available','maintenance','inactive'].map(s => `<option value="${s}" ${car.status===s?'selected':''}>${statusLabel(s)}</option>`).join('')}</select></div>
+  `, [
+    { label: 'ยกเลิก', cls: 'btn-secondary', fn: closeModal },
+    { label: 'บันทึก', cls: 'btn-primary', fn: () => {
+        const data = {
+          license_plate: document.getElementById('cPlate').value.trim(),
+          model: document.getElementById('cModel').value.trim(),
+          seat_count: Number(document.getElementById('cSeat').value),
+          car_type: document.getElementById('cType').value,
+          fuel_type: document.getElementById('cFuel').value,
+          status: document.getElementById('cStatus').value,
+        };
+        if (!data.license_plate) return toast('กรอกทะเบียน', 'error');
+        if (id) Object.assign(car, data);
+        else DB.cars.push({ id: DB.cars.reduce((m,c)=>Math.max(m,c.id),0)+1, image: '', ...data });
+        saveDB(); closeModal(); toast('บันทึกสำเร็จ'); navigate('cars');
+      } }
+  ]);
+}
+function deleteCar(id) {
+  if (!confirm('ยืนยันลบรถคันนี้?')) return;
+  DB.cars = DB.cars.filter(c => c.id !== id);
+  saveDB(); toast('ลบรถแล้ว'); navigate('cars');
+}
+
+/* ============================================================
+   PEOPLE MANAGEMENT
+============================================================ */
+function renderPeople() {
+  const grouped = {};
+  DB.personnel.forEach(p => {
+    const g = p.department || 'ไม่ระบุ';
+    if (!grouped[g]) grouped[g] = [];
+    grouped[g].push(p);
+  });
+  document.getElementById('page-people').innerHTML = `
+    <h2 class="page-title">👥 รายชื่อบุคลากร / คนขับ</h2>
+    <div class="card">
+      <h3>🧑‍✈️ ผู้ขับรถ</h3>
+      <button class="btn btn-primary btn-sm" onclick="openDriverModal()">+ เพิ่มคนขับ</button>
+      <table style="margin-top:12px;">
+        <thead><tr><th>ชื่อ</th><th>เบอร์โทร</th><th>จัดการ</th></tr></thead>
+        <tbody>${DB.drivers.map(d => `
+          <tr>
+            <td><strong>${d.full_name}</strong></td>
+            <td>${d.phone || '-'}</td>
+            <td>
+              <button class="btn btn-warning btn-sm" onclick="openDriverModal(${d.id})">แก้ไข</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteDriver(${d.id})">ลบ</button>
+            </td>
+          </tr>`).join('')}</tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h3>👥 รายชื่อบุคลากรทั้งหมด (${DB.personnel.length} คน)</h3>
+      <button class="btn btn-primary btn-sm" onclick="openPersonModal()">+ เพิ่มรายชื่อ</button>
+      <div style="margin-top:12px;">
+        ${Object.entries(grouped).map(([dept, list]) => `
+          <h4 style="margin:14px 0 8px; color:#1e3a8a; font-size:13px;">📁 ${dept} (${list.length} คน)</h4>
+          <table>
+            <thead><tr><th>ชื่อ-นามสกุล</th><th>ตำแหน่ง</th><th>จัดการ</th></tr></thead>
+            <tbody>${list.map(p => `
+              <tr>
+                <td><strong>${p.name}</strong></td>
+                <td style="font-size:12px;">${p.position || '-'}</td>
+                <td>
+                  <button class="btn btn-warning btn-sm" onclick="openPersonModal(${p.id})">แก้ไข</button>
+                  <button class="btn btn-danger btn-sm" onclick="deletePerson(${p.id})">ลบ</button>
+                </td>
+              </tr>`).join('')}</tbody>
+          </table>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+function openDriverModal(id) {
+  const d = id ? DB.drivers.find(x => x.id === id) : { full_name:'', phone:'', license_number:'', status:'available' };
+  openModal(id ? 'แก้ไขคนขับ' : 'เพิ่มคนขับ', `
+    <div class="form-group"><label>ชื่อ-นามสกุล *</label><input id="dName" value="${d.full_name}"/></div>
+    <div class="form-row">
+      <div class="form-group"><label>เบอร์โทร</label><input id="dPhone" value="${d.phone}"/></div>
+      <div class="form-group"><label>เลขใบขับขี่</label><input id="dLicense" value="${d.license_number}"/></div>
+    </div>
+  `, [
+    { label: 'ยกเลิก', cls: 'btn-secondary', fn: closeModal },
+    { label: 'บันทึก', cls: 'btn-primary', fn: () => {
+        const data = {
+          full_name: document.getElementById('dName').value.trim(),
+          phone: document.getElementById('dPhone').value.trim(),
+          license_number: document.getElementById('dLicense').value.trim(),
+          status: 'available',
+        };
+        if (!data.full_name) return toast('กรอกชื่อ', 'error');
+        if (id) Object.assign(d, data);
+        else DB.drivers.push({ id: DB.drivers.reduce((m,x)=>Math.max(m,x.id),0)+1, ...data });
+        saveDB(); closeModal(); toast('บันทึกสำเร็จ'); navigate('people');
+      } }
+  ]);
+}
+function deleteDriver(id) {
+  if (!confirm('ยืนยันลบคนขับ?')) return;
+  DB.drivers = DB.drivers.filter(d => d.id !== id);
+  saveDB(); toast('ลบแล้ว'); navigate('people');
+}
+function openPersonModal(id) {
+  const p = id ? DB.personnel.find(x => x.id === id) : { name:'', nickname:'', position:'', department:'', phone:'', email:'' };
+  openModal(id ? 'แก้ไขรายชื่อ' : 'เพิ่มรายชื่อบุคลากร', `
+    <div class="form-group"><label>ชื่อ-นามสกุล *</label><input id="pName" value="${p.name}"/></div>
+    <div class="form-row">
+      <div class="form-group"><label>ชื่อเล่น</label><input id="pNick" value="${p.nickname||''}"/></div>
+      <div class="form-group"><label>เบอร์โทร</label><input id="pPhone" value="${p.phone||''}"/></div>
+    </div>
+    <div class="form-group"><label>ตำแหน่ง</label><input id="pPos" value="${p.position||''}"/></div>
+    <div class="form-group">
+      <label>กลุ่มงาน/ฝ่าย</label>
+      <select id="pDept">
+        <option value="">-- เลือก --</option>
+        ${['ฝ่ายบริหารงานทั่วไป','กลุ่มงานพัฒนาฝีมือแรงงาน','ฝ่ายส่งเสริม','กลุ่มงานแผนงานและสารสนเทศ','กลุ่มงานมาตรฐานฝีมือแรงงานและรับรองฯ'].map(d => `<option value="${d}" ${p.department===d?'selected':''}>${d}</option>`).join('')}
+      </select>
+    </div>
+    <div class="form-group"><label>E-mail</label><input id="pEmail" value="${p.email||''}"/></div>
+  `, [
+    { label: 'ยกเลิก', cls: 'btn-secondary', fn: closeModal },
+    { label: 'บันทึก', cls: 'btn-primary', fn: () => {
+        const name = document.getElementById('pName').value.trim();
+        if (!name) return toast('กรอกชื่อ', 'error');
+        const data = {
+          name, nickname: document.getElementById('pNick').value.trim(),
+          phone: document.getElementById('pPhone').value.trim(),
+          position: document.getElementById('pPos').value.trim(),
+          department: document.getElementById('pDept').value,
+          email: document.getElementById('pEmail').value.trim(),
+        };
+        if (id) Object.assign(p, data);
+        else DB.personnel.push({ id: DB.personnel.reduce((m,x)=>Math.max(m,x.id),0)+1, ...data });
+        saveDB(); closeModal(); toast('บันทึกสำเร็จ'); navigate('people');
+      } }
+  ]);
+}
+function deletePerson(id) {
+  if (!confirm('ยืนยันลบรายชื่อนี้?')) return;
+  DB.personnel = DB.personnel.filter(p => p.id !== id);
+  saveDB(); toast('ลบแล้ว'); navigate('people');
+}
+
+/* ============================================================
+   USERS MANAGEMENT
+============================================================ */
+function renderUsers() {
+  if (currentUser.role !== 'admin') return toast('ไม่มีสิทธิ์', 'error');
+  const sorted = [...DB.users].sort((a,b) => {
+    const order = { admin: 0, approver: 1, user: 2 };
+    return (order[a.role] || 9) - (order[b.role] || 9) || a.username.localeCompare(b.username);
+  });
+  const roleCount = {
+    admin: DB.users.filter(u => u.role === 'admin').length,
+    approver: DB.users.filter(u => u.role === 'approver').length,
+    user: DB.users.filter(u => u.role === 'user').length,
+  };
+  document.getElementById('page-users').innerHTML = `
+    <h2 class="page-title">🔐 จัดการผู้ใช้งาน</h2>
+    <div class="stats-grid">
+      <div class="stat-card red"><div class="label">Admin</div><div class="value">${roleCount.admin}</div></div>
+      <div class="stat-card"><div class="label">ผู้อนุมัติ (Approver)</div><div class="value">${roleCount.approver}</div></div>
+      <div class="stat-card green"><div class="label">ผู้ขอใช้รถ (User)</div><div class="value">${roleCount.user}</div></div>
+      <div class="stat-card"><div class="label">รวม</div><div class="value">${DB.users.length}</div></div>
+    </div>
+    <div class="card">
+      <button class="btn btn-primary btn-sm" onclick="openUserModal()">+ เพิ่มผู้ใช้ใหม่</button>
+      <button class="btn btn-warning btn-sm" onclick="resetAllPasswords()" style="margin-left:6px;">🔑 รีเซ็ตรหัสทุกคนเป็น password123</button>
+      <table style="margin-top:12px;">
+        <thead>
+          <tr><th>Username</th><th>ชื่อ-นามสกุล</th><th>Role</th><th>หน่วยงาน</th><th>สถานะ</th><th>จัดการ</th></tr>
+        </thead>
+        <tbody>
+          ${sorted.map(u => `
+            <tr>
+              <td><code>${u.username}</code></td>
+              <td>${u.full_name}</td>
+              <td><span class="badge badge-role-${u.role}">${roleLabel(u.role)}</span></td>
+              <td style="font-size:12px;">${u.department || '-'}</td>
+              <td>${u.active !== false ? '<span style="color:#10b981;">✅ ใช้งาน</span>' : '<span style="color:#ef4444;">❌ ปิด</span>'}</td>
+              <td style="white-space:nowrap;">
+                <button class="btn btn-warning btn-sm" onclick="openUserModal(${u.id})">แก้ไข</button>
+                <button class="btn btn-secondary btn-sm" onclick="resetPassword(${u.id})">🔑 รีเซ็ต</button>
+                ${u.username !== 'admin' ? `<button class="btn btn-danger btn-sm" onclick="deleteUser(${u.id})">ลบ</button>` : ''}
+              </td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h3>📖 วิธีใช้งาน</h3>
+      <ul style="font-size:13px; line-height:1.9; padding-left:20px;">
+        <li><strong>user</strong> — จองรถได้, ดูรายการของตัวเอง, เปลี่ยนรหัสตัวเอง</li>
+        <li><strong>approver</strong> — อนุมัติ/ปฏิเสธคำขอที่รอ, ดูรายงาน</li>
+        <li><strong>admin</strong> — จัดการทุกอย่าง: รถ, คนขับ, บุคลากร, ผู้ใช้, บันทึกใช้รถ</li>
+        <li>รหัสผ่านเริ่มต้น: <code>password123</code> — แนะนำให้ทุกคนเปลี่ยนทันทีหลัง login ครั้งแรก</li>
+      </ul>
+    </div>
+  `;
+}
+function openUserModal(id) {
+  const u = id ? DB.users.find(x => x.id === id) : { username:'', password:'password123', full_name:'', role:'user', department:'', active:true };
+  const isEdit = !!id;
+  openModal(isEdit ? 'แก้ไขผู้ใช้' : 'เพิ่มผู้ใช้ใหม่', `
+    <div class="form-row">
+      <div class="form-group">
+        <label>Username *</label>
+        <input id="uUsername" value="${u.username}" ${isEdit ? 'disabled style="background:#f3f4f6;"' : ''} placeholder="ภาษาอังกฤษ ไม่มีเว้นวรรค" />
+      </div>
+      <div class="form-group">
+        <label>Role *</label>
+        <select id="uRole">
+          <option value="user" ${u.role==='user'?'selected':''}>ผู้ขอใช้รถ (user)</option>
+          <option value="approver" ${u.role==='approver'?'selected':''}>ผู้อนุมัติ (approver)</option>
+          <option value="admin" ${u.role==='admin'?'selected':''}>ผู้ดูแลระบบ (admin)</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>ชื่อ-นามสกุล *</label>
+      <input id="uFullName" list="personnelList2" value="${u.full_name}" placeholder="พิมพ์หรือเลือกจากรายชื่อ" />
+      <datalist id="personnelList2">
+        ${DB.personnel.map(p => `<option value="${p.name}">${p.position || ''} ${p.department ? '• '+p.department : ''}</option>`).join('')}
+      </datalist>
+    </div>
+    <div class="form-group">
+      <label>หน่วยงาน</label>
+      <select id="uDept">
+        <option value="">-- ไม่ระบุ --</option>
+        ${['ฝ่ายบริหารงานทั่วไป','กลุ่มงานพัฒนาฝีมือแรงงาน','ฝ่ายส่งเสริม','กลุ่มงานแผนงานและสารสนเทศ','กลุ่มงานมาตรฐานฝีมือแรงงานและรับรองฯ','IT','ผู้บริหาร'].map(d => `<option value="${d}" ${u.department===d?'selected':''}>${d}</option>`).join('')}
+      </select>
+    </div>
+    ${!isEdit ? `
+      <div class="form-group">
+        <label>รหัสผ่านเริ่มต้น</label>
+        <input id="uPassword" value="password123" />
+      </div>
+    ` : ''}
+    <div class="form-group">
+      <label>
+        <input type="checkbox" id="uActive" ${u.active !== false ? 'checked' : ''} style="width:auto; margin-right:6px;" />
+        เปิดใช้งานบัญชีนี้
+      </label>
+    </div>
+  `, [
+    { label: 'ยกเลิก', cls: 'btn-secondary', fn: closeModal },
+    { label: 'บันทึก', cls: 'btn-primary', fn: () => {
+        const username = document.getElementById('uUsername').value.trim();
+        const fullName = document.getElementById('uFullName').value.trim();
+        const role = document.getElementById('uRole').value;
+        const dept = document.getElementById('uDept').value;
+        const active = document.getElementById('uActive').checked;
+        const password = isEdit ? u.password : document.getElementById('uPassword').value.trim();
+
+        if (!username || !fullName) return toast('กรอกข้อมูลให้ครบถ้วน', 'error');
+        if (!isEdit && DB.users.some(x => x.username === username)) return toast('Username นี้มีอยู่แล้ว', 'error');
+        if (!isEdit && password.length < 6) return toast('รหัสผ่านอย่างน้อย 6 ตัวอักษร', 'error');
+
+        if (isEdit) {
+          u.full_name = fullName;
+          u.role = role;
+          u.department = dept;
+          u.active = active;
+        } else {
+          DB.users.push({
+            id: DB.users.reduce((m,x)=>Math.max(m,x.id),0)+1,
+            username, password, full_name: fullName, role, department: dept, active,
+          });
+        }
+        saveDB(); closeModal(); toast('บันทึกสำเร็จ'); navigate('users');
+      } }
+  ]);
+}
+function deleteUser(id) {
+  const u = DB.users.find(x => x.id === id);
+  if (!u) return;
+  if (u.username === 'admin') return toast('ลบ admin ไม่ได้', 'error');
+  if (u.id === currentUser.id) return toast('ลบตัวเองไม่ได้', 'error');
+  if (!confirm(`ยืนยันลบผู้ใช้ "${u.full_name}" (${u.username})?`)) return;
+  DB.users = DB.users.filter(x => x.id !== id);
+  saveDB(); toast('ลบแล้ว'); navigate('users');
+}
+function resetPassword(id) {
+  const u = DB.users.find(x => x.id === id);
+  if (!u) return;
+  if (!confirm(`รีเซ็ตรหัสผ่านของ "${u.full_name}" เป็น password123?`)) return;
+  u.password = 'password123';
+  saveDB();
+  toast(`✅ รีเซ็ตรหัสของ ${u.full_name} เป็น password123`);
+  navigate('users');
+}
+function resetAllPasswords() {
+  if (!confirm('รีเซ็ตรหัสผ่านของทุกคนเป็น password123? (ยกเว้น admin)')) return;
+  DB.users.forEach(u => { if (u.username !== 'admin') u.password = 'password123'; });
+  saveDB();
+  toast('✅ รีเซ็ตรหัสทุกคนเรียบร้อย');
+}
+
+/* ============================================================
+   REPORTS
+============================================================ */
+function renderReports() {
+  const filterFrom = window._rptFrom || '';
+  const filterTo = window._rptTo || '';
+  const filterCar = window._rptCar || '';
+  let bookings = DB.bookings.filter(b => ['approved','completed'].includes(b.status));
+  if (filterCar) bookings = bookings.filter(b => b.car_id === Number(filterCar));
+  if (filterFrom) bookings = bookings.filter(b => toDateKey(b.start_datetime) >= filterFrom);
+  if (filterTo) bookings = bookings.filter(b => toDateKey(b.end_datetime) <= filterTo);
+
+  const byCar = DB.cars.map(c => {
+    const trips = bookings.filter(b => b.car_id === c.id);
+    const hours = trips.reduce((s,b) => s + (new Date(b.end_datetime) - new Date(b.start_datetime)) / 3600000, 0);
+    const totalLiters = trips.reduce((s,b) => s + Number(b.fuel_liters || 0), 0);
+    const totalCost = trips.reduce((s,b) => s + Number(b.fuel_cost || 0), 0);
+    const totalKm = trips.reduce((s,b) => s + (Number(b.odometer_after || 0) - Number(b.odometer_before || 0)), 0);
+    return { ...c, trips: trips.length, hours: Math.round(hours), liters: totalLiters.toFixed(1), cost: totalCost.toFixed(0), km: totalKm };
+  }).sort((a,b) => b.trips - a.trips);
+  const totalCostAll = bookings.reduce((s,b) => s + Number(b.fuel_cost || 0), 0);
+
+  document.getElementById('page-reports').innerHTML = `
+    <h2 class="page-title">📈 รายงานการใช้งาน</h2>
+    <div class="card">
+      <h3>🔍 ตัวกรอง & ส่งออก</h3>
+      <div class="toolbar-row">
+        <div><label style="font-size:12px; font-weight:600;">จากวันที่</label><input type="date" id="rptFrom" value="${filterFrom}" style="padding:7px 10px; border:1px solid #d1d5db; border-radius:6px;" /></div>
+        <div><label style="font-size:12px; font-weight:600;">ถึงวันที่</label><input type="date" id="rptTo" value="${filterTo}" style="padding:7px 10px; border:1px solid #d1d5db; border-radius:6px;" /></div>
+        <div>
+          <label style="font-size:12px; font-weight:600;">รถ</label>
+          <select id="rptCar" style="padding:7px 10px; border:1px solid #d1d5db; border-radius:6px;">
+            <option value="">-- ทั้งหมด --</option>
+            ${DB.cars.map(c => `<option value="${c.id}" ${filterCar==c.id?'selected':''}>${c.license_plate}</option>`).join('')}
+          </select>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="applyReportFilter()">กรอง</button>
+        <button class="btn btn-secondary btn-sm" onclick="clearReportFilter()">ล้าง</button>
+        <div style="flex:1;"></div>
+        <button class="btn btn-excel" onclick="exportExcelSummary()">📊 Export Excel (สรุปรายรถ)</button>
+        <button class="btn btn-excel" onclick="exportExcelDetail()">📋 Export Excel (รายละเอียด)</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>📊 สรุป</h3>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="label">เที่ยวรวม</div><div class="value">${bookings.length}</div></div>
+        <div class="stat-card orange"><div class="label">ค่าน้ำมันรวม (บาท)</div><div class="value">${totalCostAll.toLocaleString()}</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>🚙 การใช้งานรายรถ</h3>
+      <table>
+        <thead><tr><th>ทะเบียน</th><th>รุ่น</th><th>ที่นั่ง</th><th>เที่ยว</th><th>ชั่วโมง</th><th>กม.</th><th>ลิตร</th><th>บาท</th></tr></thead>
+        <tbody>${byCar.map(c => `
+          <tr>
+            <td><strong>${c.license_plate}</strong></td>
+            <td>${c.model || '-'}</td>
+            <td>${c.seat_count}</td>
+            <td>${c.trips}</td>
+            <td>${c.hours}</td>
+            <td>${c.km}</td>
+            <td>${c.liters}</td>
+            <td><strong>${Number(c.cost).toLocaleString()}</strong></td>
+          </tr>`).join('')}</tbody>
+      </table>
+    </div>
+  `;
+}
+function applyReportFilter() {
+  window._rptFrom = document.getElementById('rptFrom').value;
+  window._rptTo = document.getElementById('rptTo').value;
+  window._rptCar = document.getElementById('rptCar').value;
+  renderReports();
+}
+function clearReportFilter() { window._rptFrom = ''; window._rptTo = ''; window._rptCar = ''; renderReports(); }
+function exportExcelSummary() {
+  const filterCar = window._rptCar || '';
+  const filterFrom = window._rptFrom || '';
+  const filterTo = window._rptTo || '';
+  let bookings = DB.bookings.filter(b => ['approved','completed'].includes(b.status));
+  if (filterCar) bookings = bookings.filter(b => b.car_id === Number(filterCar));
+  if (filterFrom) bookings = bookings.filter(b => toDateKey(b.start_datetime) >= filterFrom);
+  if (filterTo) bookings = bookings.filter(b => toDateKey(b.end_datetime) <= filterTo);
+
+  const rows = DB.cars.map(c => {
+    const trips = bookings.filter(b => b.car_id === c.id);
+    const hours = trips.reduce((s,b) => s + (new Date(b.end_datetime) - new Date(b.start_datetime)) / 3600000, 0);
+    const totalLiters = trips.reduce((s,b) => s + Number(b.fuel_liters || 0), 0);
+    const totalCost = trips.reduce((s,b) => s + Number(b.fuel_cost || 0), 0);
+    const totalKm = trips.reduce((s,b) => s + (Number(b.odometer_after || 0) - Number(b.odometer_before || 0)), 0);
+    return { c, trips: trips.length, hours: Math.round(hours), liters: totalLiters, cost: totalCost, km: totalKm };
+  });
+
+  const wb = new ExcelJS.Workbook();
+  const ws = wb.addWorksheet('สรุปรายรถ');
+  ws.columns = [
+    { header: 'ทะเบียน', key: 'plate', width: 15 },
+    { header: 'รุ่น', key: 'model', width: 20 },
+    { header: 'ที่นั่ง', key: 'seat', width: 8 },
+    { header: 'เที่ยว', key: 'trips', width: 8 },
+    { header: 'ชั่วโมง', key: 'hours', width: 10 },
+    { header: 'กม.', key: 'km', width: 10 },
+    { header: 'ลิตร', key: 'liters', width: 10 },
+    { header: 'บาท', key: 'cost', width: 12 },
+  ];
+  ws.getRow(1).font = { bold: true };
+  rows.forEach(r => ws.addRow({
+    plate: r.c.license_plate, model: r.c.model || '-', seat: r.c.seat_count,
+    trips: r.trips, hours: r.hours, km: r.km, liters: r.liters, cost: r.cost,
+  }));
+  wb.xlsx.writeBuffer().then(buf => {
+    saveAs(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), `รายงานสรุปรายรถ_${toDateKey(new Date())}.xlsx`);
+    toast('✅ Export Excel สรุปรายรถสำเร็จ');
+  });
+}
+function exportExcelDetail() {
+  const filterCar = window._rptCar || '';
+  const filterFrom = window._rptFrom || '';
+  const filterTo = window._rptTo || '';
+  let bookings = DB.bookings.filter(b => ['approved','completed'].includes(b.status));
+  if (filterCar) bookings = bookings.filter(b => b.car_id === Number(filterCar));
+  if (filterFrom) bookings = bookings.filter(b => toDateKey(b.start_datetime) >= filterFrom);
+  if (filterTo) bookings = bookings.filter(b => toDateKey(b.end_datetime) <= filterTo);
+
+  const wb = new ExcelJS.Workbook();
+  const ws = wb.addWorksheet('รายละเอียด');
+  ws.columns = [
+    { header: 'เลขที่', key: 'doc', width: 10 },
+    { header: 'ผู้ขอ', key: 'requester', width: 25 },
+    { header: 'รถ', key: 'car', width: 12 },
+    { header: 'คนขับ', key: 'driver', width: 20 },
+    { header: 'เริ่ม', key: 'start', width: 18 },
+    { header: 'สิ้นสุด', key: 'end', width: 18 },
+    { header: 'ปลายทาง', key: 'dest', width: 20 },
+    { header: 'วัตถุประสงค์', key: 'purpose', width: 20 },
+    { header: 'น้ำมัน', key: 'fuel', width: 15 },
+    { header: 'สถานะ', key: 'status', width: 12 },
+  ];
+  ws.getRow(1).font = { bold: true };
+  bookings.forEach(b => {
+    const car = DB.cars.find(c => c.id === b.car_id);
+    ws.addRow({
+      doc: b.doc_number || '-', requester: b.requester_name, car: car?.license_plate || '-',
+      driver: b.driver_name_custom || '-', start: fmtDate(b.start_datetime), end: fmtDate(b.end_datetime),
+      dest: b.destination, purpose: b.purpose,
+      fuel: b.fuel_needed === 'yes' ? `${b.fuel_liters || 0} ลิตร ${b.fuel_cost || 0} บาท` : '-',
+      status: statusLabel(b.status),
+    });
+  });
+  wb.xlsx.writeBuffer().then(buf => {
+    saveAs(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), `รายงานรายละเอียด_${toDateKey(new Date())}.xlsx`);
+    toast('✅ Export Excel รายละเอียดสำเร็จ');
+  });
+}
+
+/* ============================================================
+   MODAL / TOAST
+============================================================ */
+function openModal(title, body, buttons = [], sizeClass = '') {
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalBody').innerHTML = body;
+  const box = document.getElementById('modalBox');
+  box.className = 'modal ' + sizeClass;
+  const footer = document.getElementById('modalFooter');
+  footer.innerHTML = '';
+  buttons.forEach(btn => {
+    const el = document.createElement('button');
+    el.className = 'btn ' + btn.cls;
+    el.textContent = btn.label;
+    el.onclick = btn.fn;
+    footer.appendChild(el);
+  });
+  document.getElementById('modal').classList.add('active');
+}
+function closeModal() { document.getElementById('modal').classList.remove('active'); }
+let toastTimer = null;
+function toast(msg, type = '') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast ' + type + ' show';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.classList.remove('show'); }, 3000);
+}
+
+/* ============================================================
+   INIT
+============================================================ */
+window.addEventListener('DOMContentLoaded', async () => {
+  // โหลดข้อมูลจาก Cloud ก่อน
+  showLoading(true, 'กำลังเชื่อมต่อฐานข้อมูลส่วนกลาง...');
+  const connStatus = document.getElementById('connStatus');
+  
+  if (API_URL && !API_URL.includes('PUT_YOUR_WEB_APP_URL_HERE')) {
+    if (connStatus) {
+      connStatus.style.display = 'block';
+      connStatus.style.background = '#eff6ff';
+      connStatus.style.color = '#1e40af';
+      connStatus.innerHTML = '⏳ กำลังเชื่อมต่อฐานข้อมูล...';
+    }
+    
+    const success = await loadDBFromCloud();
+    if (success) {
+      if (connStatus) {
+        connStatus.style.background = '#d1fae5';
+        connStatus.style.color = '#065f46';
+        connStatus.innerHTML = '✅ เชื่อมต่อฐานข้อมูลส่วนกลางสำเร็จ';
+        setTimeout(() => { connStatus.style.display = 'none'; }, 3000);
+      }
+    } else {
+      if (connStatus) {
+        connStatus.style.background = '#fee2e2';
+        connStatus.style.color = '#991b1b';
+        connStatus.innerHTML = '❌ เชื่อมต่อฐานข้อมูลไม่สำเร็จ (ตรวจสอบ URL หรือการ Deploy)';
+      }
+      toast('⚠️ ไม่สามารถเชื่อมต่อฐานข้อมูลส่วนกลางได้', 'error');
+    }
+  } else {
+    // ถ้าไม่ได้ตั้งค่า API_URL ให้ใช้ข้อมูลใน localStorage แทน (สำหรับทดสอบ)
+    const saved = localStorage.getItem('gov_car_db_v15');
+    if (saved) {
+      try { Object.assign(DB, JSON.parse(saved)); } catch(e) {}
+    }
+    if (connStatus) {
+      connStatus.style.display = 'block';
+      connStatus.style.background = '#fef3c7';
+      connStatus.style.color = '#92400e';
+      connStatus.innerHTML = '⚠️ ยังไม่ได้ตั้งค่า API_URL (ใช้ข้อมูลในเครื่องนี้เท่านั้น)';
+    }
+  }
+
+  showLoading(false);
+
+  // ตรวจสอบ Session ที่ค้างอยู่
+  const sess = sessionStorage.getItem('gov_car_user_v15');
+  if (sess) {
+    try {
+      const { id } = JSON.parse(sess);
+      const found = DB.users.find(u => u.id === id);
+      if (found) { currentUser = found; enterApp(); }
+    } catch(e) {}
+  }
+
+  // ตั้งเวลา Auto Refresh ทุก 30 วินาที
+  setInterval(async () => {
+    if (currentUser && API_URL && !API_URL.includes('PUT_YOUR_WEB_APP_URL_HERE')) {
+      await loadDBFromCloud();
+      if (['dashboard','bookings','approvals'].includes(currentPage)) navigate(currentPage);
+    }
+  }, 30000);
+});
+</script>
+</body>
+</html>
